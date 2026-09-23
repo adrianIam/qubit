@@ -175,36 +175,75 @@ function modal(html,onClose){
 }
 function closeModal(){document.getElementById('modalRoot').innerHTML='';}
 
+/* ---------- complex amplitude engine (Playground) ---------- */
+const cx=(re,im=0)=>({re,im});
+const cAdd=(p,q)=>cx(p.re+q.re,p.im+q.im);
+const cMul=(p,q)=>cx(p.re*q.re-p.im*q.im, p.re*q.im+p.im*q.re);
+const cMag2=p=>p.re*p.re+p.im*p.im;
+const cArg=p=>Math.atan2(p.im,p.re)*180/Math.PI;
+const cRound=p=>cx(Math.abs(p.re)<1e-6?0:Math.round(p.re*1e6)/1e6, Math.abs(p.im)<1e-6?0:Math.round(p.im*1e6)/1e6);
+const SQ=1/Math.sqrt(2);
+const GATE_M={ I:[[cx(1),cx(0)],[cx(0),cx(1)]], X:[[cx(0),cx(1)],[cx(1),cx(0)]],
+  Y:[[cx(0),cx(0,-1)],[cx(0,1),cx(0)]], Z:[[cx(1),cx(0)],[cx(0),cx(-1)]],
+  H:[[cx(SQ),cx(SQ)],[cx(SQ),cx(-SQ)]] };
+function applyGate(name,a,b){
+  const M=GATE_M[name];
+  return [cRound(cAdd(cMul(M[0][0],a),cMul(M[0][1],b))), cRound(cAdd(cMul(M[1][0],a),cMul(M[1][1],b)))];
+}
+function phaseLabel(deg){
+  let d=((deg%360)+360)%360; if(d>180) d-=360;
+  if(Math.abs(d)<15) return '';
+  if(Math.abs(d-90)<15) return 'i';
+  if(Math.abs(d+90)<15) return '\u2212i';
+  if(Math.abs(Math.abs(d)-180)<15) return '\u2212';
+  return '('+Math.round(d)+'\u00B0)';
+}
+function deriveGlyph(a,b){
+  if(cMag2(a)<1e-6){ const lbl=phaseLabel(cArg(b));
+    return {full:'white', phase: lbl?{center:lbl}:undefined, ket:(lbl?lbl:'')+'|1\u27E9'}; }
+  if(cMag2(b)<1e-6){ const lbl=phaseLabel(cArg(a));
+    return {full:'black', phase: lbl?{center:lbl}:undefined, ket:(lbl?lbl:'')+'|0\u27E9'}; }
+  const rel=phaseLabel(cArg(b)-cArg(a));
+  const kets={'':'(|0\u27E9+|1\u27E9)/\u221A2','\u2212':'(|0\u27E9\u2212|1\u27E9)/\u221A2','i':'(|0\u27E9+i|1\u27E9)/\u221A2','\u2212i':'(|0\u27E9\u2212i|1\u27E9)/\u221A2'};
+  return {left:'black',right:'white',ratio:.5, phase: rel?{right:rel}:undefined, ket:kets[rel]||kets['']};
+}
+
 /* ---------- PLAYGROUND (with predict-before-click) ---------- */
-let playBasis='r0';
+let playState={a:cx(1,0),b:cx(0,0)};
 function renderPlay(m){
-  const result = playBasis==='r0'?S0:playBasis==='r1'?S1:GR[playBasis[0]][playBasis.slice(1)];
+  const g=deriveGlyph(playState.a,playState.b);
   m.innerHTML=`
   <div class="card center">
-    <div class="glyphwrap">${glyph(result,140)}<div class="ket">${result.ket||(result.full==='black'?'|0\u27E9':'|1\u27E9')}</div></div>
+    <div class="glyphwrap">${glyph(g,140)}<div class="ket">${g.ket}</div></div>
     <div class="row" style="margin-top:.8em">
-      <button class="ghost" data-b="r0">Start at |0\u27E9</button>
-      <button class="ghost" data-b="r1">Start at |1\u27E9</button>
+      <button class="ghost" id="toZero">Reset to |0\u27E9</button>
+      <button class="ghost" id="toOne">Reset to |1\u27E9</button>
     </div>
     <hr class="divider">
     <div class="row" id="gateRow">
-      ${['H','X','Y','Z','I'].map(g=>`<button class="gate" data-g="${g}">${g}</button>`).join('')}
+      ${['H','X','Y','Z','I'].map(gt=>`<button class="gate" data-g="${gt}">${gt}</button>`).join('')}
     </div>
     <div id="predictSlot"></div>
-    <p class="mininote">Gates act on the current basis choice (|0\u27E9 or |1\u27E9) shown above. Try predicting the result before you see it!</p>
+    <p class="mininote">Gates transform the qubit's current amplitudes and compose. Predict each result before you see it and try chaining several gates in a row!</p>
   </div>`;
-  m.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{playBasis=b.dataset.b;render();});
-  const baseKey = playBasis[0]==='r'? playBasis[1] : playBasis[0];
-  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>predictGate(baseKey,b.dataset.g));
+  document.getElementById('toZero').onclick=()=>{playState={a:cx(1,0),b:cx(0,0)};render();};
+  document.getElementById('toOne').onclick=()=>{playState={a:cx(0,0),b:cx(1,0)};render();};
+  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>predictGate(b.dataset.g));
 }
-function allGateOutcomes(){ const arr=[]; for(const b of['0','1']) for(const g of['H','X','Y','Z','I']) arr.push(GR[b][g]); return arr; }
-function predictGate(basis,gate){
-  const correct=GR[basis][gate];
-  const pool=allGateOutcomes().filter(o=>JSON.stringify(o)!==JSON.stringify(correct));
-  const distractors=pool.sort(()=>Math.random()-.5).slice(0,2);
+function predictGate(gate){
+  const [na,nb]=applyGate(gate,playState.a,playState.b);
+  const correct=deriveGlyph(na,nb);
+  const seen=new Set([JSON.stringify(correct)]);
+  const distractors=[];
+  for(const g of ['H','X','Y','Z','I'].filter(x=>x!==gate).sort(()=>Math.random()-.5)){
+    const [da,db]=applyGate(g,playState.a,playState.b);
+    const dg=deriveGlyph(da,db), key=JSON.stringify(dg);
+    if(!seen.has(key)){ seen.add(key); distractors.push(dg); }
+    if(distractors.length>=2) break;
+  }
   const options=[correct,...distractors].sort(()=>Math.random()-.5);
   const slot=document.getElementById('predictSlot');
-  slot.innerHTML=`<div class="pred"><p class="narr">Predict: what does <b>${gate}</b> produce, starting from |${basis}\u27E9?</p>
+  slot.innerHTML=`<div class="pred"><p class="narr">Predict: what does <b>${gate}</b> produce from the current state?</p>
     <div class="opts">${options.map((o,i)=>`<div class="opt" data-i="${i}">${glyph(o,70)}</div>`).join('')}</div>
     <div id="predFeedback" class="mininote"></div></div>`;
   slot.querySelectorAll('.opt').forEach((el,i)=>{
@@ -213,7 +252,7 @@ function predictGate(basis,gate){
       el.classList.add(isRight?'correct':'wrong');
       slot.querySelectorAll('.opt')[options.indexOf(correct)].classList.add('correct');
       document.getElementById('predFeedback').textContent = isRight? 'Correct \u2014 applying '+gate+'\u2026' : 'Not quite \u2014 the correct outcome is highlighted. Applying '+gate+'\u2026';
-      setTimeout(()=>{ playBasis=basis+gate; render(); }, 700);
+      setTimeout(()=>{ playState={a:na,b:nb}; render(); }, 700);
     };
   });
 }
