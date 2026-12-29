@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Classroom alternatives and answer key](teaching-guide.md)
 
-These are the student-facing scripts for the planned guided mode. Some controls are still to be built. For each activity, show the prediction before the result. Reveal the hint on request and the explanation after the attempt. Reserve the maths for an expandable panel. A student can complete lessons 1–4 without opening it.
+These are the student-facing scripts for guided mode. For each activity, show the prediction before the result. Reveal the hint on request and the explanation after the attempt. Reserve the maths for an expandable panel. A student can complete lessons 1–4 without opening it.
 
 ## Welcome
 

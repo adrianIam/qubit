@@ -4,10 +4,10 @@
 
 **Can a change you can't see in the measurement probabilities change the final result?**
 
-Try this in the Playground. You only need a few minutes and some familiarity with percentages. No previous quantum mechanics or programming is assumed.
+Choose **Explore** to open the Playground. You only need a few minutes and some familiarity with percentages. No previous quantum mechanics or programming is assumed.
 
-1. Reset to |0⟩, the solid black circle. Choose **H**, predict the result, and wait for the new circle. Choose **H** again. Record the final colour.
-2. Reset to |0⟩. This time choose **H**, then **Z**, then **H**. Make a prediction at each step. What changed just before the last H?
+1. Reset to |0⟩, the solid black circle. Predict what **H** will do, then choose it. Choose **H** again. Record the final colour.
+2. Reset to |0⟩. This time choose **H**, then **Z**, then **H**. Make a prediction before each step. What changed just before the last H?
 3. Compare the two final circles. Which part of the picture would you miss if you only counted black and white regions?
 
 <details>
@@ -23,7 +23,16 @@ The app is an introduction to quantum circuits for undergraduate physics student
 
 The [lesson scripts](docs/lessons.md) include predictions, worked examples, explanations and optional mathematics. The [teaching guide](docs/teaching-guide.md) provides a class plan, assessment prompts and answer keys.
 
-**Current app.** The published version at the start of this project has a gate Playground, two Bell states, two guided communication protocols, quizzes and an About tab. The lesson scripts also describe planned controls. Until those ship, use the classroom alternatives in the teaching guide. In particular, treat each Bell **Measure** click as a fresh preparation and use the written questions if a checkpoint stalls.
+Choose **Start here** for six guided lessons. Predict, try the experiment, explain what happened, tackle a challenge and check your understanding. **Continue** commits a predicted gate. **Explore** applies gates directly. The Qubit Circles logo replays the introduction. Progress and notes stay in the page until you reload it.
+
+- **Playground** shows a circuit, circle history, probabilities, Undo and Redo. Measure once or run up to 1,000 independent trials. An immediate second measurement repeats the recorded bit. Fresh trials replay the preparation, resampling intermediate meters.
+- **Bell states** compares all four entangled pairs, independent plus states and a shared random bit in Z and X. Use **Prepare another pair** to start a new trial.
+- **Superdense coding** lets you choose the encoder independently of the message. **Teleportation** lets you sample or inspect Alice’s bits, send them, then test a correction.
+- **Quiz** includes review links and a six-point, self-assessed exit ticket. The three pair and communication activities also have short checkpoints. **About** contains the gate and protocol reference.
+
+The model has one to three ideal qubits, with no detector errors or noise. A split circle means both outcomes are possible. The bars give their probabilities, including unequal weights. Local circles alone cannot establish entanglement. Reading a diagram does not measure the system.
+
+**Without devices**, use the [record sheet and classroom alternatives](docs/teaching-guide.md). Keep a recorded bit for an immediate repeat. Toss again only for a fresh preparation. Coin tosses can model counts in one setting, but cannot explain interference.
 
 ## Run locally
 
@@ -33,11 +42,29 @@ The app is a static page. ES modules need HTTP. Run the following from the repos
 python3 -m http.server 8010 --bind 127.0.0.1
 ```
 
-Visit [localhost:8010](http://localhost:8010/). The current page requests a web font and MathJax from external services. The font and typeset mathematics may be unavailable offline.
+Visit [localhost:8010](http://localhost:8010/). The site uses relative paths and works under `/qubit/`. It needs no build, account, web fonts, equation service or external network once served locally.
 
 ## For contributors
 
-Start with [AGENTS.md](AGENTS.md). The [implementation plan](docs/implementation.md) separates correctness fixes, guided learning and later extensions. Run `node --test` with Node 22+ for the numerical checks. With the local server running, install Playwright for Node (`npm install --no-save --no-package-lock playwright` and `npx playwright install chromium`) and run `node checks/browser.cjs`. Set `CHROMIUM` to use a system Chromium path and `URL` to test another local deployment. No build or dependency installation is needed to serve the lab.
+Start with [AGENTS.md](AGENTS.md) and the [implementation plan](docs/implementation.md). M1 (feedback), M2 (shared simulator), M3 (first lab) and M4 (pairs, communication and assessment) are implemented. The outstanding release check is a classroom pilot with a first-time learner.
+
+Run the numerical tests from the repository root with Node 22 or later.
+
+```sh
+node --test
+```
+
+The tests cover complex phases, wire order, projection, deterministic draws and the teaching guide’s protocol cases. Pure states agree when the squared magnitude of their inner product differs from 1 by at most 10⁻⁹. Only the display removes a shared phase and rounds coefficients.
+
+For browser checks, leave the Python server running. In a second terminal with Node and npm, run the following from the repository root.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node checks/browser.cjs
+```
+
+Set `CHROMIUM` to use an existing Chromium executable. Set `URL` to test a different deployment, including a subdirectory. The browser checks exercise keyboard and pointer input, themes, 320 px, reduced motion, zoom layouts, checkpoints, review links, snapshots and protocol controls. They block external HTTPS resources. Playwright is only needed for these checks.
 
 ## Credits and further reading
 

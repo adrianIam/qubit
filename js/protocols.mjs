@@ -1,4 +1,4 @@
-import {basis,gate,cnot,cx,inspect,measure,equivalent,prepare} from './physics.mjs';
+import {basis,probabilities,gate,cnot,cx,inspect,measure,equivalent,prepare} from './physics.mjs';
 
 export const sequence = (state,gates) => [...gates].reduce((s,g)=>gate(s,g),state);
 export const operations = ['I','X','Z','XZ'];
@@ -6,13 +6,18 @@ export const messages = ['00','01','10','11'];
 
 export function pairSteps(type){
   let s=basis(2);
-  const steps=[{state:s,text:'Start with |00⟩.'}];
+  const steps=[{state:s,states:[s],text:'Start with |00⟩.'}];
   function step(state,text){
     s=state;
-    steps.push({state,text});
+    steps.push({state,states:[state],text});
   }
+  if(type==='mix') return [{states:[basis(2),basis(2,3)],text:'For each fresh preparation a fair coin chooses 00 or 11. This classical mixture has no single ket.'}];
   if(type.startsWith('Psi')) step(gate(s,'X',1),'X flips q1 to |1⟩.');
   step(gate(s,'H'),'H puts q0 into an equal superposition.');
+  if(type==='independent'){
+    step(gate(s,'H',1),'H on q1 prepares two independent plus states.');
+    return steps;
+  }
   step(cnot(s,0,1),'CNOT flips target q1 where control q0 is 1. The pair is now entangled.');
   if(type.endsWith('-')) step(gate(s,'Z'),'Z changes the relative sign on the term with q0 equal to 1.');
   return steps;
@@ -48,4 +53,25 @@ export function generalCorrection(outcome,correction){
     const {bob}=aliceResult(teleportSteps(input).at(-1),outcome);
     return equivalent(input,sequence(bob,correction));
   });
+}
+
+export function readout(state,setting){
+  if(setting==='Z') return state;
+  if(setting!=='X') throw new RangeError('Unknown basis');
+  for(let i=0;i<Math.log2(state.length);i++) state=gate(state,'H',i);
+  return state;
+}
+
+export function pairDistribution(components,setting){
+  const result=[0,0,0,0];
+  for(const state of components){
+    probabilities(readout(state,setting)).forEach((p,i)=>{result[i]+=p/components.length;});
+  }
+  return result;
+}
+
+export function pairTrial(type,setting,random=Math.random){
+  const {states}=pairSteps(type).at(-1);
+  const selected=states.length===1?states[0]:states[Math.floor(random()*states.length)];
+  return measure(readout(selected,setting),[0,1],random);
 }

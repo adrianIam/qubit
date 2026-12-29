@@ -1,3 +1,4 @@
+import {generalCorrection} from './protocols.mjs';
 // Prompts, optional hints and post-attempt material are intentionally separate.
 export const lessons=[
   {
@@ -45,5 +46,49 @@ export const lessons=[
     key:'H, Z, H solves the first task. The intermediate measurement leaves either |0⟩ or |1⟩. H applied to either gives equal Z probabilities. The final certainty is lost. Watching a simulator’s state diagram does not perform a measurement.',
     maths:'For input amplitudes a and b, H gives a′ = (a + b)/√2 and b′ = (a − b)/√2. Insert a = b = 1/√2, then a = 1/√2 and b = −1/√2. Which amplitude vanishes each time? A minus on the entire state is a global phase. It leaves every prediction unchanged.',
     check:['Which distinguishes plus from minus in one ideal trial?',['Measure Z directly','Apply H then measure Z','Apply X then measure Z'],1,'H turns the relative sign into a definite bit. Both other procedures give 50/50 statistics.']
+  },
+  {
+    tab:'bell',title:'What can a pair tell you?',
+    goal:'Find out what two 50/50 circles can tell you about agreement.',
+    predict:['Alice has qubit q0 and Bob has q1. We write Alice’s bit first, so 01 means Alice saw 0 and Bob saw 1. If both people see zeros about half the time, must their readings agree half the time?',
+      ['Yes, always','No, we need their paired results'],1,'Two local records can each have half zeros and still agree on every trial.'],
+    hint:'Compare how often Alice sees zero with how often the bits match. These answer different questions.',
+    steps:['Run 100 trials each for independent plus states, the Bell pair Φ+ (phi plus) and a shared random bit. Record 00, 01, 10 and 11.','Use Z first. Then try X on both wires. This applies H before readout. It differs from applying an X gate. Here 0 means plus and 1 means minus.'],
+    explain:'In Z each person has a 50% chance of zero. Independent plus states give four equally likely outcomes. Φ+ and the shared random bit give only 00 and 11. Agreement in one setting alone cannot establish entanglement. In X, independent plus states give 00 every time. Φ+ still gives matching bits. The shared random bit now gives four equal chances.',
+    challenge:'Change the sign or the pair',
+    task:'Explore Φ−, Ψ+ (psi plus) and Ψ−. Which change affects agreement in Z? Which affects agreement in X? Can Alice use her local record alone to tell which Bell pair she received?',
+    key:'Φ versus Ψ determines agreement in Z. The relative sign determines agreement in X. Each local record stays 50/50. Comparing records requires communication.',
+    maths:'A joint state lists amplitudes for whole pairs. Φ± = (|00⟩ ± |11⟩)/√2 and Ψ± = (|01⟩ ± |10⟩)/√2. An entangled pure state cannot be written as a product of individual states. For Φ+, two independent 50/50 states would also produce 01 and 10. A shared random bit is a mixture of preparations.',
+    check:['Φ+ and a shared random bit both give matching Z results. What helps distinguish them over many trials?',['More Z trials','Both measure X and compare','Alice measures Z alone'],1,'In X, Φ+ still agrees every time. The classical preparation agrees half the time on average.']
+  },
+  {
+    tab:'dense',title:'Can one travelling qubit carry a two-bit message?',
+    goal:'Account for the resources used in superdense coding.',
+    predict:['Alice and Bob already share Φ+. Alice wants Bob to read 10. Which operation can change the pair’s relative sign while leaving its Z outcomes unchanged?',
+      ['I','X','Z'],2,'Z changes the sign of the term with a 1 on Alice’s wire. Its probability stays the same.'],
+    hint:'The first message bit tells Alice whether to change the phase with Z. The second tells her whether to flip with X. If both are needed, apply X first.',
+    steps:['Choose 10. Prepare the shared pair. Apply a gate to Alice’s q0 and send q0 to Bob.','Bob now holds both qubits. Step through CNOT from q0 to q1, then H on q0, then Measure both. Compare the decoded bits with your message. Try the other messages.'],
+    explain:'For 10, Z turns Φ+ into Φ−. Bob’s CNOT leaves q0 in minus and q1 in 0. H changes minus to 1. Measurement reads 10. H combines amplitudes reversibly. The meter records the result. Each message uses one previously shared entangled pair and one transmitted qubit.',
+    challenge:'Leave out the last H',
+    task:'Send 11. Try decoding without the last H. Which message bit becomes unpredictable?',
+    key:'The first bit is random in Z. The second remains readable. Try again with the final H and compare the bars.',
+    maths:'The four encodings I, X, Z and X followed by Z produce Φ+, Ψ+, Φ− and Ψ− respectively, up to an overall phase. Bob’s operations map these alternatives onto four distinct two-bit readings.',
+    check:['After the pair is shared, what does Alice transmit for one two-bit message?',['One qubit','Two qubits','Two classical bits'],0,'Bob’s half is already with him. He needs both halves for decoding.']
+  },
+  {
+    tab:'tel',title:'What travels in teleportation?',
+    goal:'Trace an unknown state through a protocol using shared entanglement and two classical bits.',
+    predict:['Alice holds input q0. Alice and Bob share a Bell pair on q1 and q2. Alice will measure her two qubits. Will the two bits she sends reveal the input probabilities?',
+      ['Yes, they encode the probabilities','No, each message is equally likely'],1,'All four results have equal chances for every input. Bob needs his qubit as well as her message.'],
+    hint:'The second bit tells Bob whether to apply X. The first tells him whether to apply Z. Apply X before Z when both bits are 1.',
+    steps:['Prepare q0 with P(0) = 75%. Keep the preparation record for comparison. Prepare Φ+ on q1 and q2, then apply CNOT from q0 to q1 and H on q0.',
+      'Sample Alice’s bits in q0, q1 order. What information does Bob have locally? Send both bits. Inspect Bob’s state, choose a correction and compare.',
+      'Inspect each possible result. Repeat with minus. Compare signs as well as probabilities.'],
+    explain:'Each result has probability 1/4, whatever the input. Without Alice’s message Bob’s local statistics reveal nothing about that input. With the bits Bob can undo the corresponding change. Alice’s measurement removes the original state from q0. The saved drawing records the preparation. No second copy survives. Teleportation respects the no-cloning principle and requires ordinary communication.',
+    challenge:'Catch a missing sign',
+    task:'Inspect 10 with a plus input. Skip Z by choosing I. The Z probabilities look right. What measurement could reveal the error?',
+    key:'Try the X detector. Plus gives 0 with certainty. Skipping Z leaves minus, which gives 1 with certainty.',
+    maths:'For input a|0⟩ + b|1⟩, branch 01 leaves Bob with b|0⟩ + a|1⟩. X swaps the amplitudes back. For branch 10 the state is a|0⟩ − b|1⟩. Z reverses the sign change. Compare whole states up to a common phase. One reading cannot certify an unknown state.',
+    check:['Alice reports 01 in q0, q1 order. Which single correction works for all inputs?',['I','X','Z'],['I','X','Z'].findIndex(g=>generalCorrection(1,g)),'The amplitudes exchanged positions. X exchanges them back. Z only changes a sign.']
   }
 ];

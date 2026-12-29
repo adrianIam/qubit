@@ -4,7 +4,18 @@
 
 **Outcome.** A student can predict an outcome, test it, explain a surprising result and connect the circle to a circuit and an equation. The first useful experiment should take less than five minutes. A student should be able to complete the core path without reading About.
 
-The tasks below are open at the planning baseline [d02dc18](https://github.com/adrianIam/qubit/blob/d02dc185c93db0e270857d40ef36d67744bdef3d/index.html). Mark an item complete when its checks pass. Keep the published page usable between milestones.
+The tasks below were open at the planning baseline [d02dc18](https://github.com/adrianIam/qubit/blob/d02dc185c93db0e270857d40ef36d67744bdef3d/index.html). The implementation keeps each milestone in its own commit. See the [README](../README.md#for-contributors) for test commands.
+
+## Verification record
+
+| Milestone | Evidence |
+| --- | --- |
+| M1 | Reproduced the empty class exception, two points for one click pair, a delayed X overriding Reset and a 00 → 11 Bell resample on the baseline. The Chromium regression checks cover manual Continue, focus, scoring and stored readings. |
+| M2 | `test/physics.test.mjs` checks phases, norm, gates, unequal weights, wire order, projection and impossible branches. |
+| M3 | `test/trials.test.mjs` uses fixed draws. `checks/browser.cjs` exercises both routes, history, measurement, all four batch sizes and interference. |
+| M4 | `test/protocols.test.mjs` checks 12 joint distributions, all encodings, skipped H, 24 input and branch combinations, alternate corrections and omitted gates. Browser checks include wrong encodings, delayed disclosure, score review and the exit ticket. |
+
+The browser runs used Chromium with local HTTP under `/qubit/`, blocked external HTTPS, pointer and keyboard input, light and dark themes, 320 px and desktop layouts, reduced motion, 200% CSS zoom and a half-width viewport. The student pilot remains open.
 
 ## M1 — Restore trustworthy feedback
 
@@ -52,10 +63,10 @@ Work in the existing handlers first. Capture reproductions before refactoring.
 
 ## M4 — Make correlations and communication visible
 
-- [ ] **Lesson 4.** Prepare all four Bell states. Compare with independent plus states and a classical mixture of 00 and 11. Label this mixture as a random choice of preparation per trial. Show the joint probabilities in order 00, 01, 10, 11, a pair connection for known entangled preparations and the joint ket for pure states. Individual circles show local outcome probabilities only. Include Z and X measurement settings, using H before readout for X. For repeated X measurements account for the basis change when storing the post-measurement state, or label the final state explicitly in the rotated frame.
-- [ ] **Lesson 5.** Let the student choose a message and Alice's operation. Track who holds each wire. After handoff Bob holds both. Step through CNOT, H and a separate measurement. Allow the student to skip H for the challenge. Compare decoded bits with the requested message, even when the student chose an incorrect encoder.
-- [ ] **Lesson 6.** Label the slider `P(0)` and show both probabilities. Prepare real non-negative amplitudes √p and √(1−p) for the slider, with additional plus, minus and complex-phase presets. Show a reference input diagram labelled as a preparation record. Run the circuit. Include an option to measure the recovered state in X or Z on a fresh run for the challenge. Offer **Sample Alice’s result** or **Inspect a possible result**. Explain that branch inspection is a simulator feature. Reveal the classical bits, Bob’s conditional state, the student's correction and the actual resulting state. Hide the conditional preview from Bob's perspective until the message arrives.
-- [ ] Map lessons 1–3 to Playground, 4 to Bell states, 5 to Superdense coding and 6 to Teleportation. Retain About as a reference. Link every missed item in Quiz to its experiment. Incorporate the guided questions, feedback, optional mathematics and final assessment. Keep quizzes reachable independently. Use the [teaching guide](teaching-guide.md) for expected outcomes and alternative answers. When assessing a general correction, test the rule across inputs. When assessing recovery of one specified state, accept any allowed sequence that recovers that state up to global phase.
+- [x] **Lesson 4.** Prepare all four Bell states. Compare with independent plus states and a classical mixture of 00 and 11. Label this mixture as a random choice of preparation per trial. Show the joint probabilities in order 00, 01, 10, 11, a pair connection for known entangled preparations and the joint ket for pure states. Individual circles show local outcome probabilities only. Include Z and X measurement settings, using H before readout for X. For repeated X measurements account for the basis change when storing the post-measurement state, or label the final state explicitly in the rotated frame.
+- [x] **Lesson 5.** Let the student choose a message and Alice's operation. Track who holds each wire. After handoff Bob holds both. Step through CNOT, H and a separate measurement. Allow the student to skip H for the challenge. Compare decoded bits with the requested message, even when the student chose an incorrect encoder.
+- [x] **Lesson 6.** Label the slider `P(0)` and show both probabilities. Prepare real non-negative amplitudes √p and √(1−p) for the slider, with additional plus, minus and complex-phase presets. Show a reference input diagram labelled as a preparation record. Run the circuit. Include an option to measure the recovered state in X or Z on a fresh run for the challenge. Offer **Sample Alice’s result** or **Inspect a possible result**. Explain that branch inspection is a simulator feature. Reveal the classical bits, Bob’s conditional state, the student's correction and the actual resulting state. Hide the conditional preview from Bob's perspective until the message arrives.
+- [x] Map lessons 1–3 to Playground, 4 to Bell states, 5 to Superdense coding and 6 to Teleportation. Retain About as a reference. Link every missed item in Quiz to its experiment. Incorporate the guided questions, feedback, optional mathematics and final assessment. Keep quizzes reachable independently. Use the [teaching guide](teaching-guide.md) for expected outcomes and alternative answers. When assessing a general correction, test the rule across inputs. When assessing recovery of one specified state, accept any allowed sequence that recovers that state up to global phase.
 
 **Pass when** all Bell distributions match the guide in both bases. All four dense messages round-trip, and a wrong encoding can produce a different message. Test every teleportation branch for 0, 1, plus, minus, unequal weights and a relative i phase. Each branch has probability 1/4 and the correct recovery gives unit overlap squared. On a generic unequal input, omitting a required X changes the probabilities. Omitting a required Z can leave those probabilities unchanged while reducing the overlap.
 
@@ -64,7 +75,7 @@ Work in the existing handlers first. Capture reproductions before refactoring.
 - Navigate by Tab, Shift+Tab, Enter and Space. Give each visual option a descriptive label such as “black left, white right, minus on white”. Avoid giving away the answer in the label. Announce results in a polite live region and use text or icons alongside colour. Provide a text equivalent for every circuit and chart.
 - Check light and dark themes, reduced motion, a 320 px wide screen, desktop and 200% zoom. Keep navigation, large equations and quiz controls reachable. Verify the first lesson with external font and maths requests blocked.
 - Preserve Playground, Bell states, Superdense coding, Teleportation, Quiz and About. Check reset, previous step, activity switching, score review and repeated visits. Confirm the app loads from a subdirectory without console errors.
-- Pilot with a student unfamiliar with qubits. Ask them to explain the H–Z–H result and what the trial count means. Record points of confusion and revise the instructions.
+- [ ] Pilot with a student unfamiliar with qubits. Ask them to explain the H–Z–H result and what the trial count means. Record points of confusion and revise the instructions.
 
 ## Later extensions
 

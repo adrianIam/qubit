@@ -1,19 +1,23 @@
-import {basis,prepare,gate as apply,equivalent,measure} from './physics.mjs';
-import {pairSteps,denseSteps,teleportSteps,aliceResult,sequence,messages,operations} from './protocols.mjs';
-import {glyph,ket,single,wires,predictionOptions} from './views.mjs';
+import {exitTicket} from './ticket.mjs';
+import {glyph} from './views.mjs';
+import {renderBell,renderDense} from './pairs.mjs';
+import {renderTel} from './teleport.mjs';
 import {CHECKPOINTS,QUIZ_BANK,ABOUT_HTML} from './content.mjs';
+import {lessons} from './lessons.mjs';
+import {welcome,guide,newProgress,reference,promptArt} from './guide.mjs';
+import {newExperiment,renderPlay} from './play.mjs';
 
 /* ---------- app shell ---------- */
 const modes=[['play','Playground'],['bell','Bell states'],['dense','Superdense coding'],
   ['tel','Teleportation'],['quiz','Quiz'],['about','About']];
-import {lessons} from './lessons.mjs';
-import {welcome,guide,newProgress,reference} from './guide.mjs';
-import {newExperiment,renderPlay} from './play.mjs';
-
 const nav=document.querySelector('#nav'),main=document.querySelector('#main');
 const progress=lessons.map(newProgress);
 const lab=newExperiment();
 let current='home', lessonIndex=null;
+// Holding Enter on a prediction must not immediately activate Continue.
+document.addEventListener('keydown',event=>{
+  if(event.repeat && event.key==='Enter' && event.target.matches('button')) event.preventDefault();
+});
 const dark=window.matchMedia('(prefers-color-scheme: dark)');
 function theme(enabled){
   document.documentElement.dataset.theme=enabled?'dark':'light';
@@ -43,7 +47,7 @@ function start(i){visit(lessons[i].tab,i);}
 function review(){
   const missed=lessons.map((l,i)=>progress[i].missed?
     `<button data-lesson="${i}">${i+1} · ${l.title}</button>`:'').join('');
-  return missed?`<details><summary>Review missed concepts</summary>${missed}</details>`:'';
+  return missed?`<details class="review"><summary>Review missed concepts</summary>${missed}</details>`:'';
 }
 
 function render(){
@@ -55,16 +59,23 @@ function render(){
   if(current==='home'){
     welcome(main,progress);
     main.querySelector('#explore').onclick=()=>visit('play');
-  } else if(current==='quiz') renderQuiz(main);
-  else if(current==='about') renderAbout(main);
+  } else if(current==='quiz'){
+    main.innerHTML='<div class="top"><h1>Quiz</h1></div><div id="questions"></div><div id="assessment"></div>'+review();
+    renderQuiz(main.querySelector('#questions'));
+    exitTicket(main.querySelector('#assessment'));
+    main.insertAdjacentHTML('beforeend',`<section class="card"><h2>Checkpoint quizzes</h2>
+      <div class="row">${modes.filter(([id])=>CHECKPOINTS[id]).map(([id,name])=>
+        `<button data-check="${id}">${name}</button>`).join('')}</div></section>`);
+    main.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>openCheckpoint(b.dataset.check));
+  } else if(current==='about') renderAbout(main);
   else {
     const guided=lessonIndex!==null;
-    const selected=guided?lessonIndex:lessons.findIndex(l=>l.tab===current);
+    const selected=lessonIndex??lessons.findIndex(l=>l.tab===current);
     main.innerHTML=`<div class="spread top"><h1>${modes.find(([id])=>id===current)[1]}</h1>
-      ${selected<0?'':`<div class="row">
+      <div class="row">
         ${guided?`<label>Lesson <select id="lessons">${lessons.map((l,i)=>`<option value="${i}" ${i===selected?'selected':''}>${i+1} · ${l.title}</option>`).join('')}</select></label>
         <button id="explore">Explore</button>`:`<button data-lesson="${selected}">Guided lessons →</button>`}
-      </div>`}</div><div id="body"></div>${reference}${review()}`;
+      </div></div><div id="body"></div>${reference}${review()}`;
     const body=main.querySelector('#body');
     if(guided){
       main.querySelector('#lessons').onchange=e=>start(Number(e.target.value));
@@ -77,16 +88,24 @@ function render(){
       };
       guide(body,selected,progress[selected],refresh,()=>{
         if(selected+1<lessons.length) start(selected+1);
-        else visit('quiz');
+        else {
+          visit('quiz');
+          main.querySelector('#ticket').open=true;
+          main.querySelector('#ticket summary').focus();
+        }
       });
     }
     const experiment=guided?body.querySelector('#experiment'):body;
     if(guided && [0,4].includes(progress[selected].step)){
-      experiment.innerHTML=`<div class="grid promptArt">${glyph(basis(),120)}<p>Black · |0⟩</p>${glyph(basis(1,1),120)}<p>White · |1⟩</p></div>`;
+      experiment.innerHTML=promptArt(selected);
     }else if(current==='play') renderPlay(experiment,lab,guided,()=>{progress[selected].missed=true;});
-    else ({bell:renderBell,dense:renderDense,tel:renderTel})[current](experiment);
+    else ({bell:renderBell,dense:renderDense,tel:renderTel})[current](experiment,openCheckpoint);
   }
-  main.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>start(Number(b.dataset.lesson)));
+  main.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{
+    const index=Number(b.dataset.lesson);
+    if(b.closest('#questions,#assessment,.review')) progress[index].step=1;
+    start(index);
+  });
 }
 
 function markAnswers(buttons,correct,selected){
@@ -96,87 +115,6 @@ function markAnswers(buttons,correct,selected){
     button.disabled=true;
   });
 }
-/* ---------- BELL STATES ---------- */
-let bellType='Phi+', bellStep=0, bellMeasured=null;
-function renderBell(m){
-  const steps=pairSteps(bellType),s=steps[bellStep];
-  m.innerHTML=`<div class="card center">
-    <div class="row">
-      <label class="small">Bell state:
-        <select id="bsel">
-          <option value="Phi+" ${bellType==='Phi+'?'selected':''}>\u03A6+ = (|00\u27E9+|11\u27E9)/\u221A2</option>
-          <option value="Psi+" ${bellType==='Psi+'?'selected':''}>\u03A8+ = (|01\u27E9+|10\u27E9)/\u221A2</option>
-        </select>
-      </label>
-    </div>
-    ${wires(bellMeasured?.state??s.state,['Alice / q0','Bob / q1'])}
-    <p>${bellMeasured?'Two definite bits. Measure again to check.':s.text}</p>
-    <div class="row">
-      <button class="gate" id="nextStep" ${bellStep>=steps.length-1?'disabled':''}>Next step</button>
-      <button class="ghost" id="measureBtn" ${bellStep<steps.length-1?'disabled':''}>Measure</button>
-      <button class="ghost" id="resetBell">Reset</button>
-      ${bellMeasured?'<button class="ghost" id="prepare">Prepare another pair</button>':''}
-    </div>
-    ${bellMeasured? `<p class="narr"><b>Measured:</b> q0=${bellMeasured.bits[0]}, q1=${bellMeasured.bits[1]} \u2014 correlated exactly as ${bellType==='Phi+'?'\u03A6+':'\u03A8+'} predicts.</p>`:''}
-    ${bellStep>=steps.length-1? `<button class="ghost" id="ckBell">Checkpoint quiz</button>`:''}
-  </div>`;
-  document.getElementById('bsel').onchange=e=>{bellType=e.target.value;bellStep=0;bellMeasured=null;render();};
-  document.getElementById('nextStep').onclick=()=>{bellStep++;render();};
-  document.getElementById('resetBell').onclick=()=>{bellStep=0;bellMeasured=null;render();};
-  document.getElementById('measureBtn').onclick=()=>{
-    if(bellMeasured) return;
-    bellMeasured=measure(s.state,[0,1]); render();
-  };
-  if(bellMeasured) m.querySelector('#prepare').onclick=()=>{bellMeasured=null;render();};
-  const ck=document.getElementById('ckBell'); if(ck) ck.onclick=()=>openCheckpoint('bell');
-}
-
-/* ---------- SUPERDENSE CODING ---------- */
-let denseMsg='00', denseStep=0, decoded=null;
-function renderDense(m){
-  const steps=denseSteps(operations[messages.indexOf(denseMsg)]);
-  const s=steps[denseStep];
-  m.innerHTML=`<div class="card center"><label>Message
-    <select id="dsel">${messages.map(v=>`<option ${v===denseMsg?'selected':''}>${v}</option>`).join('')}</select></label>
-    ${wires(decoded?.state??s.state,[denseStep<4?'Alice / q0':'Bob / q0','Bob / q1'])}
-    <p>${decoded?'Measured '+decoded.bits:s.text}</p>
-    ${decoded?'<button id="ckDense" class="ghost">Checkpoint quiz</button>':
-    `<button id="dNext" class="gate">${denseStep===6?'Measure both':'Next step'}</button>`}
-    <button class="ghost" id="dReset">Reset</button></div>`;
-  function reset(){denseStep=0;decoded=null;render();}
-  m.querySelector('#dsel').onchange=e=>{denseMsg=e.target.value;reset();};
-  m.querySelector('#dReset').onclick=reset;
-  if(decoded) m.querySelector('#ckDense').onclick=()=>openCheckpoint('dense');
-  else m.querySelector('#dNext').onclick=()=>{
-    if(denseStep===6) decoded=measure(s.state,[0,1]);
-    else denseStep++;
-    render();
-  };
-}
-
-let telStep=0, telRatio=.75, telOutcome=null;
-function renderTel(m){
-  const input=prepare(telRatio), s=teleportSteps(input)[telStep];
-  m.innerHTML=`<div class="card center">
-    ${telStep===0?`<label>P(0) <input type="range" id="telSlider" value="${telRatio*100}"></label>
-    <div id="record">${single(input)}</div>`:wires(telOutcome?.state??s,['Alice / q0','Alice / q1','Bob / q2'])}
-    <p>${['Prepare the input.','H on q1, then CNOT with control q1 and target q2.','CNOT with control q0 and target q1.','H on q0. Inspect a possible result for Alice.'][telStep]}</p>
-    ${telStep<3?'<button class="gate" id="telNext">Next step</button>':
-      messages.map(v=>`<button class="gate" data-out="${v}">${v}</button>`).join('')}
-    <button class="ghost" id="telReset">Reset</button>
-    ${telOutcome?`<p>Bob applies ${[...operations[telOutcome.outcome]].join(' then ')}.</p>
-      ${single(sequence(telOutcome.bob,operations[telOutcome.outcome]))}
-      <button id="ckTel" class="ghost">Checkpoint quiz</button>`:''}</div>`;
-  m.querySelector('#telReset').onclick=()=>{telStep=0;telOutcome=null;render();};
-  if(!telStep) m.querySelector('#telSlider').oninput=e=>{
-    telRatio=e.target.value/100;
-    m.querySelector('#record').innerHTML=single(prepare(telRatio));
-  };
-  if(telStep<3) m.querySelector('#telNext').onclick=()=>{telStep++;render();};
-  m.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{telOutcome=aliceResult(s,Number.parseInt(b.dataset.out,2));render();});
-  if(telOutcome) m.querySelector('#ckTel').onclick=()=>openCheckpoint('tel');
-}
-
 /* ---------- CHECKPOINT QUIZZES ---------- */
 function openCheckpoint(key){
   let i=0, score=0; const qs=CHECKPOINTS[key];
@@ -185,7 +123,10 @@ function openCheckpoint(key){
   box.className='modal';
   box.setAttribute('aria-labelledby','questionTitle');
   document.getElementById('modalRoot').append(box);
-  box.onclose=()=>{box.remove();opener.focus();};
+  box.onclose=()=>{
+    box.remove();
+    if(document.activeElement===document.body) opener.focus();
+  };
   function show(){
     const q=qs[i];
     box.innerHTML=`<button class="ghost" id="mClose">Close</button>
@@ -214,12 +155,19 @@ function openCheckpoint(key){
 /* ---------- STANDALONE QUIZ TAB ---------- */
 let quizIdx=0;
 const answers=new Map();
+
+function revisit(id){
+  const index=QUIZ_BANK[id].lesson;
+  return `<button data-lesson="${index}">Revisit lesson ${index+1} · ${lessons[index].title}</button>`;
+}
 function renderQuiz(m){
   const quizScore=QUIZ_BANK.filter((q,id)=>answers.get(id)===q.c).length;
   if(quizIdx>=QUIZ_BANK.length){
-    m.innerHTML=`<div class="card center"><h3>Quiz complete</h3><p class="narr">Final score: <span class="score">${quizScore}/${QUIZ_BANK.length}</span></p>
-      <button class="gate" id="quizRestart">Restart quiz</button></div>`;
-    document.getElementById('quizRestart').onclick=()=>{quizIdx=0;answers.clear();render();};
+    const missed=QUIZ_BANK.map((q,id)=>answers.get(id)===q.c?'':`<li>${q.q}<p>${q.ex}</p>${revisit(id)}</li>`).join('');
+    m.innerHTML=`<div class="card"><h3>Quiz complete</h3><p class="narr">Final score: <span class="score">${quizScore}/${QUIZ_BANK.length}</span></p>
+      <button class="gate" id="quizRestart">Restart quiz</button>
+      ${missed?'<h3>Review missed questions</h3><ul>'+missed+'</ul>':''}</div>`;
+    document.getElementById('quizRestart').onclick=()=>{quizIdx=0;answers.clear();render();main.querySelector(".qzopt").focus();};
     return;
   }
   const q=QUIZ_BANK[quizIdx];
@@ -236,19 +184,20 @@ function renderQuiz(m){
     const chosen=answers.get(quizIdx);
     markAnswers(options,q.c,chosen);
     m.querySelector('#qzExpl').textContent=(chosen===q.c?'Correct. ':'Not quite. ')+q.ex;
+    if(chosen!==q.c) next.insertAdjacentHTML('afterend',revisit(quizIdx));
     next.classList.remove('hidden');
   } else options.forEach((el,i)=>el.onclick=()=>{
     answers.set(quizIdx,i);
     render();
-    m.querySelector('#qzNext').focus();
+    document.querySelector('#announce').textContent=main.querySelector('#qzExpl').textContent;
+    main.querySelector('#qzNext').focus();
   });
-  next.onclick=()=>{quizIdx++;render();m.querySelector('.qzopt,#quizRestart').focus();};
+  next.onclick=()=>{quizIdx++;render();main.querySelector('.qzopt,#quizRestart').focus();};
 }
 
 /* ---------- ABOUT ---------- */
 function renderAbout(m){
   m.innerHTML = `<div class="card">${ABOUT_HTML}</div>`;
-  if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([m]);
 }
 
 render();

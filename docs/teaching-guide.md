@@ -19,13 +19,13 @@ Ask students to work in pairs. One predicts and explains while the other operate
 
 **Second class, 40 minutes.** Spend five minutes recalling the Bell comparisons, 12 minutes encoding and decoding messages, 18 minutes investigating teleportation branches and five minutes accounting for what travels in each protocol. Ask students to swap the bit order deliberately once and diagnose the mistake.
 
-### While the planned controls are being built
+### Classroom alternatives without a device
 
-- Use the current Playground for X, H and Z. Sketch the sequence on paper. Record the result after each gate. The current predictions advance automatically.
-- Model the equal-probability Z measurement with one fair coin toss per fresh preparation. Keep the recorded bit for an immediate remeasurement. State that the coin models the counts for this setting only. It cannot explain interference.
-- For Bell states, treat each current **Measure** click as a new preparation. Use the table below for the settings the app lacks. Students can generate example counts using two independent coins for four equally likely outcomes or one coin for two equally likely outcomes. Label these as classroom samples.
-- Use the existing encoding walkthrough and selectable teleportation outcomes. Cover the answer text until the student has predicted the correction. Use the tables to work out the intermediate states on paper. The current slider changes a diagram. Supply numerical probabilities separately.
-- Ask the checkpoint questions below aloud or on paper if the in-app quizzes stall. These suggested questions can also replace recall-only items when implementing the new lessons.
+- Sketch black, white and split circles on paper. Predict each change before drawing it.
+- Model an equal-probability Z measurement with one fair coin toss per fresh preparation. Keep the recorded bit for immediate remeasurement. A coin models counts in this setting only. It cannot explain interference.
+- For the pair comparisons, use the table below. Two independent coins give an example of four equally likely outcomes. One coin can select between two equally likely pairs. Label these as classroom samples.
+- Cover the decoding and correction columns in the protocol tables. Predict the next step and work through intermediate states before revealing each answer.
+- Ask the checkpoint questions below aloud or on paper. Use the same six-point exit ticket in class or from the Quiz tab.
 
 ## Feedback examples for the app
 

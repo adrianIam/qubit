@@ -25,6 +25,7 @@ export function welcome(m,progress){
     <p>Prepare a qubit, change it and measure it. Can you predict what the detector will say?</p>
     <div class="row"><button class="gate" data-lesson="0">Start here <span aria-hidden="true">→</span></button>
     <button id="explore">Explore</button></div>
+    <div class="small routeNote">Choose a guided lesson or explore freely without scoring.</div>
   </div>
   <figure class="grid">
     <svg viewBox="0 0 480 330" role="img" aria-label="A split circle with an equal chance of reading zero or one">
@@ -43,7 +44,21 @@ export function welcome(m,progress){
   <section class="path"><h2>Guided experiments</h2>${lessons.map((l,i)=>`<button data-lesson="${i}"><span class="eyebrow">0${i+1}</span>${l.title}<span>${progress[i].complete?'✓':'→'}</span></button>`).join('')}</section>`;
 }
 
-export const stages=['Predict','Try','Explain','Challenge','Check'];
+export function promptArt(index){
+  const examples=[
+    [[basis(),'Black · |0⟩'],[basis(1,1),'White · |1⟩']],
+    [[prepare(.5),'Plus · |+⟩']],
+    [[prepare(.5),'Plus · |+⟩'],[prepare(.5,cx(-1)),'Minus · |−⟩']],
+    [[prepare(.5),'Alice · q0'],[prepare(.5),'Bob · q1']],
+    [[prepare(.5),'Alice · q0'],[prepare(.5),'Bob · q1']],
+    [[prepare(.5),'Alice · q1'],[prepare(.5),'Bob · q2']]
+  ];
+  return `<div class="grid promptArt">${examples[index].map(([state,label])=>
+    `<div class="glyphwrap">${glyph(state,110)}<p>${label}</p></div>`).join('')}
+    ${index>=3?'<p class="small">Local chances only</p>':''}</div>`;
+}
+
+const stages=['Predict','Try','Explain','Challenge','Check'];
 export const newProgress=()=>({step:0,answers:{},missed:false,complete:false,compared:false});
 
 export function guide(m,index,record,refresh,advance){
