@@ -42,7 +42,7 @@ button.gate{background:var(--accent);color:#fff;border:none;padding:.5em 1.1em;b
 button.gate:active{transform:scale(.96);}
 button.ghost{background:none;border:1px solid var(--border);color:var(--ink);padding:.5em 1em;
   border-radius:8px;cursor:pointer;margin:.15em;font:inherit;font-size:.9em;}
-button:disabled{opacity:.4;cursor:default;}
+button:disabled{opacity:.75;cursor:default;}
 .glyphwrap{display:flex;flex-direction:column;align-items:center;gap:.3em;}
 .qlabel{font-size:.82em;color:var(--muted);text-align:center;}
 .ket{font-size:.8em;color:var(--muted);}
@@ -53,7 +53,8 @@ button:disabled{opacity:.4;cursor:default;}
 .narr{font-size:.94em;line-height:1.55;}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;
   justify-content:center;z-index:60;padding:1em;}
-.modal{background:var(--card);border-radius:14px;padding:1.3em;max-width:480px;width:100%;
+.modal::backdrop{background:#0008}
+.modal{color:var(--ink);border:none;background:var(--card);border-radius:14px;padding:1.3em;max-width:480px;width:100%;
   max-height:85vh;overflow:auto;}
 .hidden{display:none!important;}
 .steprail{display:flex;gap:.3em;flex-wrap:wrap;justify-content:center;margin:.6em 0;opacity:.85;}
@@ -167,13 +168,16 @@ function setActiveNav(){[...nav.children].forEach(b=>b.classList.toggle('active'
 function render(){ setActiveNav(); const m=document.getElementById('main'); m.innerHTML='';
   ({play:renderPlay,bell:renderBell,dense:renderDense,tel:renderTel,quiz:renderQuiz,about:renderAbout})[current](m); }
 
-function modal(html,onClose){
-  const root=document.getElementById('modalRoot');
-  root.innerHTML=`<div class="modal-bg"><div class="modal">${html}</div></div>`;
-  root.querySelector('.modal-bg').addEventListener('click',e=>{if(e.target.classList.contains('modal-bg')){root.innerHTML='';if(onClose)onClose();}});
-  return root.querySelector('.modal');
+function markAnswers(buttons,correct,selected){
+  buttons.forEach((button,i)=>{
+    if(i===correct) button.classList.add('correct');
+    else if(i===selected) button.classList.add('wrong');
+    button.disabled=true;
+  });
 }
-function closeModal(){document.getElementById('modalRoot').innerHTML='';}
+function describe(s){
+  return s.full?'Solid '+s.full:'Black left, white right'+(s.rightNeg||s.phase?.right?', minus on white':'');
+}
 
 /* ---------- complex amplitude engine (Playground) ---------- */
 const cx=(re,im=0)=>({re,im});
@@ -199,10 +203,8 @@ function phaseLabel(deg){
   return '('+Math.round(d)+'\u00B0)';
 }
 function deriveGlyph(a,b){
-  if(cMag2(a)<1e-6){ const lbl=phaseLabel(cArg(b));
-    return {full:'white', phase: lbl?{center:lbl}:undefined, ket:(lbl?lbl:'')+'|1\u27E9'}; }
-  if(cMag2(b)<1e-6){ const lbl=phaseLabel(cArg(a));
-    return {full:'black', phase: lbl?{center:lbl}:undefined, ket:(lbl?lbl:'')+'|0\u27E9'}; }
+  if(cMag2(a)<1e-6) return {full:'white',ket:'|1⟩'};
+  if(cMag2(b)<1e-6) return {full:'black',ket:'|0⟩'};
   const rel=phaseLabel(cArg(b)-cArg(a));
   const kets={'':'(|0\u27E9+|1\u27E9)/\u221A2','\u2212':'(|0\u27E9\u2212|1\u27E9)/\u221A2','i':'(|0\u27E9+i|1\u27E9)/\u221A2','\u2212i':'(|0\u27E9\u2212i|1\u27E9)/\u221A2'};
   return {left:'black',right:'white',ratio:.5, phase: rel?{right:rel}:undefined, ket:kets[rel]||kets['']};
@@ -244,17 +246,20 @@ function predictGate(gate){
   const options=[correct,...distractors].sort(()=>Math.random()-.5);
   const slot=document.getElementById('predictSlot');
   slot.innerHTML=`<div class="pred"><p class="narr">Predict: what does <b>${gate}</b> produce from the current state?</p>
-    <div class="opts">${options.map((o,i)=>`<div class="opt" data-i="${i}">${glyph(o,70)}</div>`).join('')}</div>
-    <div id="predFeedback" class="mininote"></div></div>`;
+    <div class="opts">${options.map((o,i)=>`<button class="opt" aria-label="${describe(o)}">${glyph(o,70)}</button>`).join('')}</div>
+    <div role="status" id="predFeedback" class="mininote"></div></div>`;
   slot.querySelectorAll('.opt').forEach((el,i)=>{
     el.onclick=()=>{
       const chosen=options[i], isRight=JSON.stringify(chosen)===JSON.stringify(correct);
-      el.classList.add(isRight?'correct':'wrong');
-      slot.querySelectorAll('.opt')[options.indexOf(correct)].classList.add('correct');
-      document.getElementById('predFeedback').textContent = isRight? 'Correct \u2014 applying '+gate+'\u2026' : 'Not quite \u2014 the correct outcome is highlighted. Applying '+gate+'\u2026';
-      setTimeout(()=>{ playState={a:na,b:nb}; render(); }, 700);
+      markAnswers(slot.querySelectorAll('.opt'),options.indexOf(correct),i);
+      const info=slot.querySelector('#predFeedback');
+      info.innerHTML=`${isRight?'Correct.':'Not quite.'} You chose ${chosen.ket}. Applying ${gate} gives ${correct.ket}.
+        <button class="gate" id="apply">Continue</button>`;
+      info.querySelector('button').onclick=()=>{playState={a:na,b:nb}; render();document.querySelector('[data-g='+gate+']').focus();};
+      info.querySelector('button').focus();
     };
   });
+  slot.querySelector('.opt').focus();
 }
 
 /* ---------- BELL STATES ---------- */
@@ -268,7 +273,10 @@ function bellCompute(){
   return steps;
 }
 function renderBell(m){
-  const steps=bellCompute(); const s=steps[Math.min(bellStep,steps.length-1)];
+  const steps=bellCompute(); const s=bellMeasured?{
+    q0:bellMeasured.q0==='0'?S0:S1,q1:bellMeasured.q1==='0'?S0:S1,
+    text:'This measurement left two definite bits. Measure again to check.'
+  }:steps[Math.min(bellStep,steps.length-1)];
   m.innerHTML=`<div class="card center">
     <div class="row">
       <label class="small">Bell state:
@@ -287,6 +295,7 @@ function renderBell(m){
       <button class="gate" id="nextStep" ${bellStep>=steps.length-1?'disabled':''}>Next step</button>
       <button class="ghost" id="measureBtn" ${bellStep<steps.length-1?'disabled':''}>Measure</button>
       <button class="ghost" id="resetBell">Reset</button>
+      ${bellMeasured?'<button class="ghost" id="prepare">Prepare another pair</button>':''}
     </div>
     ${bellMeasured? `<p class="narr"><b>Measured:</b> q0=${bellMeasured.q0}, q1=${bellMeasured.q1} \u2014 correlated exactly as ${bellType==='Phi+'?'\u03A6+':'\u03A8+'} predicts.</p>`:''}
     ${bellStep>=steps.length-1? `<button class="ghost" id="ckBell">Checkpoint quiz</button>`:''}
@@ -295,10 +304,12 @@ function renderBell(m){
   document.getElementById('nextStep').onclick=()=>{bellStep++;render();};
   document.getElementById('resetBell').onclick=()=>{bellStep=0;bellMeasured=null;render();};
   document.getElementById('measureBtn').onclick=()=>{
+    if(bellMeasured) return;
     const bit=Math.random()<.5?'0':'1';
     const other = bellType==='Phi+'? bit : (bit==='0'?'1':'0');
     bellMeasured={q0:bit,q1:other}; render();
   };
+  if(bellMeasured) m.querySelector('#prepare').onclick=()=>{bellMeasured=null;render();};
   const ck=document.getElementById('ckBell'); if(ck) ck.onclick=()=>openCheckpoint('bell');
 }
 
@@ -419,33 +430,44 @@ const CHECKPOINTS={
   {q:'Which gate sequence sends the message 11?', opts:['I','X only','X then Z'],c:2, ex:'Alice applies X then Z to encode 11.'},
   {q:'Sending 10, which gate does Alice apply?', opts:['Z','X','I'],c:0, ex:'Z mirrors the white half without changing the black half.'},
   {q:'How many classical bits does superdense coding send per qubit transmitted?', opts:['1','2','4'],c:1, ex:'That\u2019s the whole point \u2014 2 bits over 1 qubit, using pre-shared entanglement.'},
-  {q:'What does Bob apply to Alice\u2019s qubit after receiving it, besides CNOT?', opts:['H','Y','Nothing'],c:0, ex:'A final H gate collapses the superposition back to a readable bit.'}
+  {q:'What does Bob apply to Alice\u2019s qubit after receiving it, besides CNOT?', opts:['H','Y','Nothing'],c:0, ex:'H combines the amplitudes reversibly. A separate measurement records the bits.'}
  ],
  tel:[
   {q:'What does teleportation transmit?', opts:['A quantum state','Classical bits only','Energy'],c:0, ex:'It transfers q0\u2019s exact amplitude pattern to q2, without physically moving q0.'},
   {q:'If Alice measures q0,q1 = white,white (11), what does Bob apply?', opts:['I','X then Z','Z only'],c:1, ex:'The XZ correction restores the original state.'},
   {q:'Why is q1 shown with quadrants rather than a simple left/right split?', opts:['It looks nicer','It correlates with two other qubits (q0 and q2)','It has no state'],c:1, ex:'Quadrants track q1\u2019s joint correlation with both q0 and q2 at once.'},
-  {q:'What theorem does teleportation get around, despite not literally copying a qubit?', opts:['No-cloning theorem','Bell\u2019s theorem','Heisenberg uncertainty'],c:0, ex:'The no-cloning theorem forbids copying; teleportation transfers instead.'}
+  {q:'Which theorem forbids keeping a perfect copy of an unknown input?', opts:['No-cloning theorem','Bell\u2019s theorem','Heisenberg uncertainty'],c:0, ex:'Alice’s measurement removes the original state from q0. No second copy survives.'}
  ]
 };
 function openCheckpoint(key){
   let i=0, score=0; const qs=CHECKPOINTS[key];
+  const opener=document.activeElement;
+  const box=document.createElement('dialog');
+  box.className='modal';
+  box.setAttribute('aria-labelledby','questionTitle');
+  document.getElementById('modalRoot').append(box);
+  box.onclose=()=>{box.remove();opener.focus();};
   function show(){
-    if(i>=qs.length){ modal(`<h3>Checkpoint complete</h3><p class="narr">Score: <span class="score">${score}/${qs.length}</span></p><button class="gate" id="mClose">Close</button>`);
-      document.getElementById('mClose').onclick=closeModal; return; }
     const q=qs[i];
-    const box=modal(`<h3>Checkpoint <span class="badge">${i+1}/${qs.length}</span></h3><p class="narr">${q.q}</p>
-      <div id="qopts">${q.opts.map((o,idx)=>`<button class="qopt" data-idx="${idx}">${o}</button>`).join('')}</div>
-      <div id="qexpl" class="expl"></div>
-      <button class="ghost hidden" id="qNext">Next</button>`, closeModal);
-    box.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{
-      const idx=+b.dataset.idx;
-      box.querySelectorAll('.qopt').forEach((el,ei)=>{el.classList.add(ei===q.c?'correct':(ei===idx?'wrong':''));el.disabled=true;});
+    box.innerHTML=`<button class="ghost" id="mClose">Close</button>
+      <h3 tabindex="-1" id="questionTitle">Checkpoint ${q?(i+1)+'/'+qs.length:'complete'}</h3>
+      ${q?`<p>${q.q}</p>
+      ${q.opts.map(o=>`<button class="qopt">${o}</button>`).join('')}
+      <p id="qexpl" role="status"></p>
+      <button class="gate hidden" id="qNext">Next</button>`:`<p>Score <b>${score}/${qs.length}</b></p>`}`;
+    box.querySelector('#mClose').onclick=()=>box.close();
+    if(!box.open) box.showModal();
+    box.querySelector('#questionTitle').focus();
+    if(!q) return;
+    const buttons=box.querySelectorAll('.qopt'),next=box.querySelector('#qNext');
+    buttons.forEach((b,idx)=>b.onclick=()=>{
+      markAnswers(buttons,q.c,idx);
       if(idx===q.c) score++;
-      box.querySelector('#qexpl').textContent=q.ex;
-      box.querySelector('#qNext').classList.remove('hidden');
+      box.querySelector('#qexpl').textContent=(idx===q.c?'Correct. ':'Not quite. ')+q.ex;
+      next.classList.remove('hidden');
+      next.focus();
     });
-    box.querySelector('#qNext').onclick=()=>{i++;show();};
+    next.onclick=()=>{i++;show();};
   }
   show();
 }
@@ -458,45 +480,45 @@ const QUIZ_BANK=[
    opts:[GR['0'].H, GR['1'].H, S1], c:1, ex:'H|1\u27E9=(|0\u27E9\u2212|1\u27E9)/\u221A2 \u2014 the white (right) half is mirrored/negative.'},
  {q:'Pauli-X on a qubit is best described as:', opts:['A phase flip','A bit flip (swap colors)','No operation'],c:1, ex:'X swaps black\u2194white, exactly like classical NOT.'},
  {q:'Pauli-Y differs from X because it also adds:', opts:['A ratio change','An i (or \u2212i) phase factor','A second qubit'],c:1, ex:'Y=iXZ, so a phase factor appears alongside the bit flip.'},
- {q:'Pauli-Z leaves which basis state completely unchanged?', opts:['|0\u27E9','|1\u27E9','Both'],c:0, ex:'Z|0\u27E9=|0\u27E9; only |1\u27E9 picks up a minus sign.'},
+ {q:'Which basis states give the same Z readings after the Z gate?', opts:['|0\u27E9','|1\u27E9','Both'],c:2, ex:'Z|0\u27E9=|0\u27E9; the minus on |1⟩ alone is a common phase.'},
  {q:'In the CNOT rule, a black (|0\u27E9) control half:', opts:['Always flips the target', 'Never flips the target', 'Depends on the target color'],c:1, ex:'Only a white (|1\u27E9) control half triggers a flip on the target.'},
  {q:'Two qubits are entangled. If q0 collapses to black, q1 in a \u03A6+ pair will be:', opts:['Black','White','Random, unrelated to q0'],c:0, ex:'\u03A6+ correlates outcomes: both same color.'},
  {q:'Superdense coding sends how many classical bits per qubit physically transmitted?', opts:['1','2','0'],c:1, ex:'That\u2019s the protocol\u2019s whole advantage \u2014 thanks to pre-shared entanglement.'},
  {q:'To send the message 01 in superdense coding, Alice applies:', opts:['I','X','Z'],c:1, ex:'A Pauli-X gate encodes 01.'},
  {q:'In teleportation, what is physically sent from Alice to Bob?', opts:['The original qubit q0','Only classical bits (the measurement results)','Nothing'],c:1, ex:'Only 2 classical bits travel; q2 is corrected locally by Bob using them.'},
- {q:'Why can\u2019t Alice just copy q0 and send the copy?', opts:['It would be too slow','The no-cloning theorem forbids copying unknown quantum states','Copying uses too much energy'],c:1, ex:'This is exactly the limitation teleportation is designed to work around.'}
+ {q:'Why can\u2019t Alice just copy q0 and send the copy?', opts:['It would be too slow','The no-cloning theorem forbids copying unknown quantum states','Copying uses too much energy'],c:1, ex:'Alice’s measurement removes the original state. Bob needs her two bits to recover it.'}
 ];
-let quizIdx=0, quizScore=0, quizDone=false;
+let quizIdx=0;
+const answers=new Map();
 function renderQuiz(m){
-  if(quizIdx>=QUIZ_BANK.length || quizDone){
+  const quizScore=QUIZ_BANK.filter((q,id)=>answers.get(id)===q.c).length;
+  if(quizIdx>=QUIZ_BANK.length){
     m.innerHTML=`<div class="card center"><h3>Quiz complete</h3><p class="narr">Final score: <span class="score">${quizScore}/${QUIZ_BANK.length}</span></p>
       <button class="gate" id="quizRestart">Restart quiz</button></div>`;
-    document.getElementById('quizRestart').onclick=()=>{quizIdx=0;quizScore=0;quizDone=false;render();};
+    document.getElementById('quizRestart').onclick=()=>{quizIdx=0;answers.clear();render();};
     return;
   }
   const q=QUIZ_BANK[quizIdx];
   m.innerHTML=`<div class="card">
     <p class="small">Question ${quizIdx+1} of ${QUIZ_BANK.length} &middot; score so far: ${quizScore}</p>
     <p class="narr">${q.q}</p>
-    ${q.visual?`<div class="opts">${q.opts.map((o,i)=>`<div class="opt qzopt" data-i="${i}">${glyph(o,80)}</div>`).join('')}</div>`
+    ${q.visual?`<div class="opts">${q.opts.map((o,i)=>`<button aria-label="${describe(o)}" class="opt qzopt" data-i="${i}">${glyph(o,80)}</button>`).join('')}</div>`
       :`<div id="qzopts">${q.opts.map((o,i)=>`<button class="qopt qzopt" data-i="${i}">${o}</button>`).join('')}</div>`}
-    <div id="qzExpl" class="expl"></div>
+    <div role="status" id="qzExpl" class="expl"></div>
     <button class="ghost hidden" id="qzNext">Next question</button>
   </div>`;
-  m.querySelectorAll('.qzopt').forEach(el=>{
-    el.onclick=()=>{
-      const i=+el.dataset.i;
-      m.querySelectorAll('.qzopt').forEach((e2,i2)=>{
-        e2.classList.remove('correct','wrong');
-        if(i2===q.c) e2.classList.add('correct'); else if(i2===i) e2.classList.add('wrong');
-        if(e2.tagName==='BUTTON') e2.disabled=true;
-      });
-      if(i===q.c) quizScore++;
-      document.getElementById('qzExpl').textContent=q.ex;
-      document.getElementById('qzNext').classList.remove('hidden');
-    };
+  const options=m.querySelectorAll('.qzopt'),next=m.querySelector('#qzNext');
+  if(answers.has(quizIdx)){
+    const chosen=answers.get(quizIdx);
+    markAnswers(options,q.c,chosen);
+    m.querySelector('#qzExpl').textContent=(chosen===q.c?'Correct. ':'Not quite. ')+q.ex;
+    next.classList.remove('hidden');
+  } else options.forEach((el,i)=>el.onclick=()=>{
+    answers.set(quizIdx,i);
+    render();
+    m.querySelector('#qzNext').focus();
   });
-  document.getElementById('qzNext').onclick=()=>{quizIdx++;render();};
+  next.onclick=()=>{quizIdx++;render();m.querySelector('.qzopt,#quizRestart').focus();};
 }
 
 /* ---------- ABOUT ---------- */
@@ -576,7 +598,7 @@ const ABOUT_HTML = `
 <p>Quantum measurement differs from simply "looking at" a classical bit. Before measurement a qubit may be in superposition \\(|\\psi\\rangle=a|0\\rangle+b|1\\rangle\\); measuring in the computational basis gives 0 or 1 with probabilities \\(P(0)=|a|^2\\), \\(P(1)=|b|^2\\), after which the state is projected onto the outcome measured. For an entangled pair, measuring one qubit can determine the corresponding outcome of the other &mdash; which is exactly what the Bell-state activity lets you experience.</p>
 
 <h3>Why teleportation doesn't violate the no-cloning theorem</h3>
-<p>An unknown quantum state can't simply be copied perfectly &mdash; the no-cloning theorem. Teleportation gets around this by transferring the state rather than copying it: Alice's measurement destroys the original state, and Bob's qubit becomes the corresponding state only after he receives Alice's two classical bits and applies the correction. So there are never two perfect copies of the original unknown state.</p>
+<p>An unknown quantum state can't simply be copied perfectly &mdash; the no-cloning theorem. Teleportation respects this principle. Alice's measurement destroys the original state, and Bob's qubit becomes the corresponding state only after he receives Alice's two classical bits and applies the correction. So there are never two perfect copies of the original unknown state.</p>
 
 <h3>A note about this visual method</h3>
 <p>This notation is intended as a learning scaffold, particularly useful for introductory examples with one, two and three qubits, where the visual relationships can be followed step by step. It is not a replacement for state vectors, matrices, Dirac notation or the Bloch sphere. As the number of qubits grows, the number of possible basis states grows exponentially, making a purely visual representation increasingly unwieldy &mdash; so it's a pedagogical aid for introductory circuits, not a substitute for the formal mathematics.</p>
