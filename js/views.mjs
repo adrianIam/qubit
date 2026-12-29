@@ -80,3 +80,17 @@ export function predictionOptions(state,name,random=Math.random){
   }
   return choices;
 }
+
+export function trialControls(n){
+  return `<div class="row"><label>Trials <select id="size">${[1,10,100,1000].map(v=>
+    `<option value="${v}" ${n===v?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select></label>
+    <button id="run">Run fresh trials</button></div>`;
+}
+
+export function histogram({n,counts,theory}){
+  return `<table class="chart"><caption>${n} fresh ${n===1?'trial':'trials'}</caption>
+    <thead><tr><th>Bits</th><th>Count</th><th>Frequency</th><th>Theory</th></tr></thead>
+    <tbody>${counts.map((count,i)=>`<tr><th scope="row">${bits(i,Math.log2(counts.length))}</th><td>${count}</td>
+      <td>${percent(count/n)}<span class="track"><i style="width:${percent(count/n)}"></i></span></td>
+      <td>${percent(theory[i])}<span class="track theory"><i style="width:${percent(theory[i])}"></i></span></td></tr>`).join('')}</tbody></table>`;
+}

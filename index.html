@@ -2,20 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qubit Circles</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ff663b'/%3E%3Cpath d='M20 1a19 19 0 0 0 0 38'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header>
-  <h1>&#9679; Qubit <b>Circles</b> &mdash; a schematic scaffold for quantum circuits</h1>
-  <nav id="nav"></nav>
-</header>
-<main id="main"></main>
+<header><div class="wrap">
+  <button id="home" aria-label="Qubit Circles introduction"><span></span>Qubit Circles</button>
+  <nav id="nav" aria-label="Activities"></nav>
+  <button id="theme" aria-label="Toggle dark theme">◐</button>
+</div></header>
+<main class="wrap" id="main" tabindex="-1"></main>
+<div id="announce" class="sr" role="status"></div>
 <div id="modalRoot"></div>
 <script type="module" src="./js/app.mjs"></script>
 </body>

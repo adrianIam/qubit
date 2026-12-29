@@ -6,15 +6,88 @@ import {CHECKPOINTS,QUIZ_BANK,ABOUT_HTML} from './content.mjs';
 /* ---------- app shell ---------- */
 const modes=[['play','Playground'],['bell','Bell states'],['dense','Superdense coding'],
   ['tel','Teleportation'],['quiz','Quiz'],['about','About']];
-let current='play';
-const nav=document.getElementById('nav');
-modes.forEach(([id,label])=>{
-  const b=document.createElement('button'); b.textContent=label; b.onclick=()=>{current=id;render();};
-  b.dataset.id=id; nav.appendChild(b);
-});
-function setActiveNav(){[...nav.children].forEach(b=>b.classList.toggle('active',b.dataset.id===current));}
-function render(){ setActiveNav(); const m=document.getElementById('main'); m.innerHTML='';
-  ({play:renderPlay,bell:renderBell,dense:renderDense,tel:renderTel,quiz:renderQuiz,about:renderAbout})[current](m); }
+import {lessons} from './lessons.mjs';
+import {welcome,guide,newProgress,reference} from './guide.mjs';
+import {newExperiment,renderPlay} from './play.mjs';
+
+const nav=document.querySelector('#nav'),main=document.querySelector('#main');
+const progress=lessons.map(newProgress);
+const lab=newExperiment();
+let current='home', lessonIndex=null;
+const dark=window.matchMedia('(prefers-color-scheme: dark)');
+function theme(enabled){
+  document.documentElement.dataset.theme=enabled?'dark':'light';
+  document.querySelector('#theme').setAttribute('aria-pressed',enabled);
+}
+theme(dark.matches);
+document.querySelector('#theme').onclick=()=>theme(document.documentElement.dataset.theme!=='dark');
+document.querySelector('#home').onclick=()=>visit('home');
+for(const [id,label] of modes){
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.dataset.id=id;
+  b.onclick=()=>visit(id);
+  nav.append(b);
+}
+
+function visit(tab,index=null){
+  if(index!==null && index!==lessonIndex) Object.assign(lab,newExperiment());
+  current=tab;
+  lessonIndex=index;
+  render();
+  window.scrollTo(0,0);
+  main.focus({preventScroll:true});
+}
+
+function start(i){visit(lessons[i].tab,i);}
+function review(){
+  const missed=lessons.map((l,i)=>progress[i].missed?
+    `<button data-lesson="${i}">${i+1} · ${l.title}</button>`:'').join('');
+  return missed?`<details><summary>Review missed concepts</summary>${missed}</details>`:'';
+}
+
+function render(){
+  for(const button of nav.children){
+    if(button.dataset.id===current) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  main.innerHTML='';
+  if(current==='home'){
+    welcome(main,progress);
+    main.querySelector('#explore').onclick=()=>visit('play');
+  } else if(current==='quiz') renderQuiz(main);
+  else if(current==='about') renderAbout(main);
+  else {
+    const guided=lessonIndex!==null;
+    const selected=guided?lessonIndex:lessons.findIndex(l=>l.tab===current);
+    main.innerHTML=`<div class="spread top"><h1>${modes.find(([id])=>id===current)[1]}</h1>
+      ${selected<0?'':`<div class="row">
+        ${guided?`<label>Lesson <select id="lessons">${lessons.map((l,i)=>`<option value="${i}" ${i===selected?'selected':''}>${i+1} · ${l.title}</option>`).join('')}</select></label>
+        <button id="explore">Explore</button>`:`<button data-lesson="${selected}">Guided lessons →</button>`}
+      </div>`}</div><div id="body"></div>${reference}${review()}`;
+    const body=main.querySelector('#body');
+    if(guided){
+      main.querySelector('#lessons').onchange=e=>start(Number(e.target.value));
+      main.querySelector('#explore').onclick=()=>visit(current);
+      const refresh=(focus,message)=>{
+        render();
+        (focus?main.querySelector(focus):main).focus();
+        if(!focus) window.scrollTo(0,0);
+        if(message) document.querySelector('#announce').textContent=message;
+      };
+      guide(body,selected,progress[selected],refresh,()=>{
+        if(selected+1<lessons.length) start(selected+1);
+        else visit('quiz');
+      });
+    }
+    const experiment=guided?body.querySelector('#experiment'):body;
+    if(guided && [0,4].includes(progress[selected].step)){
+      experiment.innerHTML=`<div class="grid promptArt">${glyph(basis(),120)}<p>Black · |0⟩</p>${glyph(basis(1,1),120)}<p>White · |1⟩</p></div>`;
+    }else if(current==='play') renderPlay(experiment,lab,guided,()=>{progress[selected].missed=true;});
+    else ({bell:renderBell,dense:renderDense,tel:renderTel})[current](experiment);
+  }
+  main.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>start(Number(b.dataset.lesson)));
+}
 
 function markAnswers(buttons,correct,selected){
   buttons.forEach((button,i)=>{
@@ -23,48 +96,6 @@ function markAnswers(buttons,correct,selected){
     button.disabled=true;
   });
 }
-let playState=basis();
-function renderPlay(m){
-
-  m.innerHTML=`
-  <div class="card center">
-    ${single(playState,140)}
-    <div class="row" style="margin-top:.8em">
-      <button class="ghost" id="toZero">Reset to |0\u27E9</button>
-      <button class="ghost" id="toOne">Reset to |1\u27E9</button>
-    </div>
-    <hr class="divider">
-    <div class="row" id="gateRow">
-      ${['H','X','Y','Z','I'].map(gt=>`<button class="gate" data-g="${gt}">${gt}</button>`).join('')}
-    </div>
-    <div id="predictSlot"></div>
-    <p class="mininote">Gates transform the qubit's current amplitudes and compose. Predict each result before you see it and try chaining several gates in a row!</p>
-  </div>`;
-  document.getElementById('toZero').onclick=()=>{playState=basis();render();};
-  document.getElementById('toOne').onclick=()=>{playState=basis(1,1);render();};
-  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>predictGate(b.dataset.g));
-}
-function predictGate(gate){
-  const correct=apply(playState,gate);
-  const options=predictionOptions(playState,gate);
-  const slot=document.getElementById('predictSlot');
-  slot.innerHTML=`<div class="pred"><p class="narr">Predict: what does <b>${gate}</b> produce from the current state?</p>
-    <div class="opts">${options.map((o,i)=>`<button class="opt">${glyph(o,70)}</button>`).join('')}</div>
-    <div role="status" id="predFeedback" class="mininote"></div></div>`;
-  slot.querySelectorAll('.opt').forEach((el,i)=>{
-    el.onclick=()=>{
-      const chosen=options[i], isRight=equivalent(chosen,correct);
-      markAnswers(slot.querySelectorAll('.opt'),options.findIndex(s=>equivalent(s,correct)),i);
-      const info=slot.querySelector('#predFeedback');
-      info.innerHTML=`${isRight?'Correct.':'Not quite.'} You chose ${ket(chosen)}. Applying ${gate} gives ${ket(correct)}.
-        <button class="gate" id="apply">Continue</button>`;
-      info.querySelector('button').onclick=()=>{playState=correct; render();document.querySelector('[data-g='+gate+']').focus();};
-      info.querySelector('button').focus();
-    };
-  });
-  slot.querySelector('.opt').focus();
-}
-
 /* ---------- BELL STATES ---------- */
 let bellType='Phi+', bellStep=0, bellMeasured=null;
 function renderBell(m){
