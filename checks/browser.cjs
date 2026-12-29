@@ -35,7 +35,7 @@ const {chromium} = require('playwright');
       assert.match(await content(),/score so far: 1/);
       if(!keyboard) assert.equal(await page.locator('.qzopt:disabled').count(),3);
       for(const [tab,next,n,checkpoint] of [
-        ['bell','#nextStep',2,'#ckBell'],['dense','#dNext',6,'#ckDense'],['tel','#telNext',4,'#ckTel']
+        ['bell','#nextStep',2,'#ckBell'],['dense','#dNext',7,'#ckDense'],['tel','#telNext',3,'#ckTel']
       ]){
         await nav(tab);
         for(let i=0;i<n;i++) await act(next);

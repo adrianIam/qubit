@@ -27,17 +27,17 @@ The [lesson scripts](docs/lessons.md) include predictions, worked examples, expl
 
 ## Run locally
 
-The app is a static page. Open `index.html` directly or run the following from the repository root with Python 3.
+The app is a static page. ES modules need HTTP. Run the following from the repository root with Python 3.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 -m http.server 8010 --bind 127.0.0.1
 ```
 
-Visit [localhost:8000](http://localhost:8000/). The current page requests a web font and MathJax from external services. The font and typeset mathematics may be unavailable offline.
+Visit [localhost:8010](http://localhost:8010/). The current page requests a web font and MathJax from external services. The font and typeset mathematics may be unavailable offline.
 
 ## For contributors
 
-Start with [AGENTS.md](AGENTS.md). The [implementation plan](docs/implementation.md) separates correctness fixes, guided learning and later extensions. The plan describes work to implement. This documentation update leaves the published app code unchanged.
+Start with [AGENTS.md](AGENTS.md). The [implementation plan](docs/implementation.md) separates correctness fixes, guided learning and later extensions. Run `node --test` with Node 22+ for the numerical checks. With the local server running, install Playwright for Node (`npm install --no-save --no-package-lock playwright` and `npx playwright install chromium`) and run `node checks/browser.cjs`. Set `CHROMIUM` to use a system Chromium path and `URL` to test another local deployment. No build or dependency installation is needed to serve the lab.
 
 ## Credits and further reading
 
