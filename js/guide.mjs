@@ -1,11 +1,12 @@
 import {basis,prepare,cx} from './physics.mjs';
 import {glyph} from './views.mjs';
+import {messages,operations} from './protocols.mjs';
 import {lessons} from './lessons.mjs';
 
 const legendItems=[
-  [glyph(basis(),38),'Black · |0⟩','Say “ket zero”. A Z reading gives 0 every time.'],
-  [glyph(basis(1,1),38),'White · |1⟩','Say “ket one”. A Z reading gives 1 every time.'],
-  [glyph(prepare(.5),38),'Split circle','Both bits are possible. Read their chances from the bars.'],
+  [glyph(basis(),38),'Black · |0⟩','Say “ket zero”. The usual detector gives 0 every time.'],
+  [glyph(basis(1,1),38),'White · |1⟩','Say “ket one”. The usual detector gives 1 every time.'],
+  [glyph(prepare(.5),38),'Split circle','Both bits are possible. Read the labelled bars for their chances, even when the split looks equal.'],
   [glyph(prepare(.5,cx(-1)),38),'Relative sign','A sign tracks phase. It can affect the next operation.'],
   ['<b class="square">X</b>','Gate','An operation on a wire. Read the squares from left to right.'],
   ['<b class="square">M</b>','Meter','A measurement records one result.']
@@ -41,7 +42,7 @@ export function welcome(m,progress){
   </figure></section>
   <section class="reading"><h2>Reading the circles</h2>${legend}
   <details><summary>What is a qubit?</summary>${intro}</details></section>
-  <section class="path"><h2>Guided experiments</h2>${lessons.map((l,i)=>`<button data-lesson="${i}"><span class="eyebrow">0${i+1}</span>${l.title}<span>${progress[i].complete?'✓':'→'}</span></button>`).join('')}</section>`;
+  <section class="path"><h2>Guided experiments</h2>${lessons.map((l,i)=>`<button data-lesson="${i}"><span class="eyebrow">0${i+1}</span>${l.title}<span>${progress[i].complete?'<span class="sr">Lesson completed</span>✓':'→'}</span></button>`).join('')}</section>`;
 }
 
 export function promptArt(index){
@@ -55,57 +56,123 @@ export function promptArt(index){
   ];
   return `<div class="grid promptArt">${examples[index].map(([state,label])=>
     `<div class="glyphwrap">${glyph(state,110)}<p>${label}</p></div>`).join('')}
-    ${index>=3?'<p class="small">Local chances only</p>':''}</div>`;
+    ${index>=3?'<p class="small">Local chances only · a split here need not mean a pure plus state.</p>':''}</div>`;
 }
 
-const stages=['Predict','Try','Explain','Challenge','Check'];
-export const newProgress=()=>({step:0,answers:{},missed:false,complete:false,compared:false});
+const stages=['Predict','Try','Explain','Check','Challenge'];
+export const newProgress=()=>({stage:'Predict',answers:{},missed:false,complete:false,compared:false});
+export const questionFor=(lesson,stage)=>stage==='Predict'?lesson.predict:stage==='Check'?lesson.check:null;
+
+function hint(text){
+  return `<details class="hint"><summary>Show hint</summary><p>${text}</p></details>`;
+}
+
+function maths(parts){
+  return `<details class="maths"><summary>Show the maths</summary>${parts.map(part=>{
+    if(part.formula){
+      // Keep fractions intact on small screens. The text also works offline without typesetting.
+      const terms=part.formula.split(' = ').map((term,i)=>`<span>${i?'= ':''}${term}</span>`);
+      return `<p class="formula" role="math" aria-label="${part.spoken}">${terms.join(' ')}</p>`;
+    }
+    if(part.summary) return `<details><summary>${part.summary}</summary><p>${part.text}</p></details>`;
+    return `<p>${part}</p>`;
+  }).join('')}</details>`;
+}
+
+function operationGuide(encoding){
+  return `<table class="operations">
+    <caption>${encoding?'Encoder guide':'General corrections'} · time order</caption>
+    <thead><tr><th>${encoding?'Message':'Alice’s bits'}</th><th>${encoding?'Alice on q0':'Bob on q2'}</th></tr></thead>
+    <tbody>${messages.map((bits,i)=>`<tr><th scope="row">${bits}</th><td>${[...operations[i]].join(' then ')}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+const paragraphs=lines=>lines.map(text=>`<p>${text}</p>`).join('');
+const instructions=steps=>`<ol>${steps.map(text=>`<li>${text}</li>`).join('')}</ol>`;
+
+function questionView(lesson,question,choice){
+  const answered=choice!==undefined;
+  const circles=question.circles?[basis(),basis(1,1),prepare(.5)]:null;
+  const choices=question.choices.map((opt,i)=>{
+    const mark=!answered?'':i===question.answer?'correct':i===choice?'wrong':'';
+    const icon=circles?glyph(circles[i],32):'';
+    return `<button class="qopt ${mark}" ${answered?'disabled':''}>${icon}${opt}</button>`;
+  }).join('');
+  const feedback=`${choice===question.answer?'Correct.':'Not quite.'} ${question.reason}`;
+  return `${paragraphs(question.prompt.split('\n\n'))}${choices}
+    ${!answered && question.hint?hint(question.hint):''}
+    ${answered?`<p class="pred">${feedback}</p>
+      ${lesson.encoderGuide && question===lesson.predict?operationGuide(true):''}
+      <button id="retry">Try again</button>`:''}`;
+}
+
+function investigation(lesson,stage){
+  if(stage==='Try') return `
+    ${lesson.tryIntro?`<p>${lesson.tryIntro}</p>`:''}
+    ${lesson.rounds.map(({title,steps})=>`${title?`<h3>${title}</h3>`:''}${instructions(steps)}`).join('')}
+    ${lesson.encoderGuide?operationGuide(true):''}
+    ${hint(lesson.tryHint)}`;
+  if(stage==='Explain') return `
+    ${paragraphs(lesson.explain)}
+    ${lesson.correctionGuide?`${operationGuide(false)}
+      <p>A correction that works on one input may fail on another. For 11, reversing the order changes only a common sign.</p>
+      <p class="small">For more practice, inspect all four results with different inputs.</p>`:''}
+    ${maths(lesson.maths)}`;
+  const task=lesson.challenge;
+  return `<h3>${task.title}</h3>${task.intro?`<p>${task.intro}</p>`:''}
+    ${instructions(task.steps)}${hint(task.hint)}
+    <button id="compare" aria-expanded="false" aria-controls="solution">Compare my findings</button>
+    <div class="pred" id="solution" hidden></div>`;
+}
+
+function challengeStatus(record){
+  if(record.compared) return 'Reviewed';
+  if(record.complete) return 'Skipped';
+  return record.stage==='Challenge'?'In progress':'Pending';
+}
 
 export function guide(m,index,record,refresh,advance){
   const lesson=lessons[index];
-  const {step,answers}=record;
-  const question=step===0?lesson.predict:step===4?lesson.check:null;
-  const choice=answers[step], answered=choice!==undefined;
-  const prompt=question?`<p>${question[0]}</p>${question[1].map((opt,i)=>
-    `<button class="qopt" ${answered?'disabled':''}>${opt}</button>`).join('')}
-    ${step===0&&!answered?`<details><summary>Show hint</summary><p>${lesson.hint}</p></details>`:''}
-    ${answered?`<p role="status" class="pred">${choice===question[2]?'Correct.':'Not quite.'} ${question[3]}</p>
-    <button id="retry">Try again</button>`:''}`:'';
-  const challenge=`<h3>${lesson.challenge}</h3><p>${lesson.task}</p>
-    ${record.compared?`<p class="pred">${lesson.key}</p>`:'<button id="compare">Compare my findings</button>'}`;
-  const instructions=[
-    prompt,
-    `<ol>${lesson.steps.map(t=>`<li>${t}</li>`).join('')}</ol><details><summary>Show hint</summary><p>${lesson.hint}</p></details>`,
-    `<p>${lesson.explain}</p><details><summary>Show the maths</summary><p>${lesson.maths}</p></details>`,
-    challenge,prompt
-  ];
-  m.innerHTML=`<div class="lab"><section class="card lesson">
-    <div class="eyebrow">Step ${step+1} of 5 · ${stages[step]}</div>
-    <h2>${lesson.title}</h2><p class="small">${lesson.goal}</p>
-    ${instructions[step]}
-    <div class="spread actions"><button id="prev" ${step?'':'disabled'}>Previous</button>
-      <button id="next" class="gate" ${question&&!answered?'disabled':''}>${question?(step===4&&index===lessons.length-1?'Finish':'Continue'):'Next'}</button></div>
-    <div class="small">Challenge · ${record.compared?'Reviewed':step===3?'In progress':'Pending'}</div>
-    </section><div id="experiment"></div></div>`;
+  const {stage,answers}=record;
+  const position=stages.indexOf(stage);
+  const question=questionFor(lesson,stage);
+  const choice=answers[stage];
+  const nextLabel=stage==='Challenge'?(index===lessons.length-1?'Finish':'Next lesson'):question?'Continue':'Next';
+  m.innerHTML=`<div class="lab">
+    <section class="card lesson" id="instructions" tabindex="-1" aria-labelledby="lessonTitle">
+      <div class="eyebrow">Step ${position+1} of ${stages.length} · ${stage}</div>
+      <h2 id="lessonTitle">${lesson.title}</h2>
+      ${stage==='Predict'?`<p class="small">${lesson.goal}</p>`:''}
+      ${question?questionView(lesson,question,choice):investigation(lesson,stage)}
+      ${question?'':'<a class="jump" href="#experiment">Go to experiment ↓</a>'}
+      <div class="spread actions"><button id="prev" ${position?'':'disabled'}>Previous</button>
+        <button id="next" class="gate" ${question && choice===undefined?'disabled':''}>${nextLabel}</button></div>
+      <div class="small">Challenge · <span id="challengeStatus">${challengeStatus(record)}</span></div>
+    </section>
+    <div class="activity"><div id="experiment" tabindex="-1"></div>
+      ${question?'':'<a class="jump" href="#instructions">Back to instructions ↑</a>'}</div>
+  </div>`;
   if(question){
-    const buttons=m.querySelectorAll('.qopt');
-    buttons.forEach((button,i)=>{
-      if(answered){
-        if(i===question[2]) button.classList.add('correct');
-        else if(i===choice) button.classList.add('wrong');
-      }
-      button.onclick=()=>{
-        answers[step]=i;
-        if(i!==question[2]) record.missed=true;
-        refresh('#next',question[3]);
-      };
+    m.querySelectorAll('.qopt').forEach((button,i)=>button.onclick=()=>{
+      answers[stage]=i;
+      if(stage==='Check' && i!==question.answer) record.missed=true;
+      refresh('#next',question.reason);
     });
-    if(answered) m.querySelector('#retry').onclick=()=>{delete answers[step];refresh('.qopt');};
+    if(choice!==undefined) m.querySelector('#retry').onclick=()=>{delete answers[stage];refresh('.qopt');};
   }
-  if(step===3&&!record.compared) m.querySelector('#compare').onclick=()=>{record.compared=true;refresh('#next',lesson.key);};
-  m.querySelector('#prev').onclick=()=>{record.step--;refresh();};
+  if(stage==='Challenge'){
+    const compare=m.querySelector('#compare'),solution=m.querySelector('#solution');
+    compare.onclick=()=>{
+      record.compared=true;
+      m.querySelector('#challengeStatus').textContent=challengeStatus(record);
+      solution.hidden=!solution.hidden;
+      compare.setAttribute('aria-expanded',String(!solution.hidden));
+      if(!solution.hidden) solution.innerHTML=paragraphs(lesson.challenge.solution);
+    };
+  }
+  m.querySelector('#prev').onclick=()=>{record.stage=stages[position-1];refresh();};
   m.querySelector('#next').onclick=()=>{
-    if(step===4){record.complete=true;advance();}
-    else {record.step++;refresh();}
+    if(stage==='Challenge'){record.complete=true;advance();}
+    else {record.stage=stages[position+1];refresh();}
   };
 }

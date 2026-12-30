@@ -38,7 +38,9 @@ function phase(state){
 export function circle(probs,size=110,state=null){
   const colour=probs[0]<1e-24?'white':probs[1]<1e-24?'black':null;
   const sign=!colour && state?phase(state):'';
-  const label=colour?'Solid '+colour:'Black left, white right'+(sign?', '+sign.replace('−','minus ')+' on white':'');
+  const schematic=!colour && Math.abs(probs[0]-probs[1])>1e-9;
+  const label=colour?'Solid '+colour:'Black left, white right'+(sign?', '+sign.replace('−','minus ')+' on white':'')+
+    (schematic?', schematic split. Read the bars for probabilities.':'');
   return `<svg class="circle" role="img" aria-label="${label}" width="${size}" height="${size}" viewBox="0 0 100 100">
     <circle cx="50" cy="50" r="48" fill="var(--${colour||'black'})"/>
     ${colour?'':'<path d="M50 2a48 48 0 0 1 0 96Z" fill="var(--white)"/>'}
@@ -54,8 +56,12 @@ export function bars(probs){
     <span class="track"><i style="width:${percent(p)}"></i></span><b>${percent(p)}</b></div>`).join('')}</div>`;
 }
 
-export function single(state,size=120){
-  return `<div class="glyphwrap">${glyph(state,size)}<div class="ket">${ket(state)}</div>${bars(probabilities(state))}</div>`;
+export function single(state,size=120,label=ket(state)){
+  const probs=probabilities(state);
+  const unequal=probs.every(p=>p>1e-9) && Math.abs(probs[0]-probs[1])>1e-9;
+  return `<div class="glyphwrap">${glyph(state,size)}<div class="ket">${label}</div>
+    ${unequal?'<span class="small">Schematic split · read the labelled bars</span>':''}
+    ${bars(probs)}</div>`;
 }
 
 export function local(probs,label){

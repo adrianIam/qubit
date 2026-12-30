@@ -6,9 +6,20 @@
 
 The tasks below were open at the planning baseline [d02dc18](https://github.com/adrianIam/qubit/blob/d02dc185c93db0e270857d40ef36d67744bdef3d/index.html). The implementation keeps each milestone in its own commit. See the [README](../README.md#for-contributors) for test commands.
 
-## Next build — guided lesson revision
+## Guided lesson revision
 
-- [ ] Follow the [six-lesson revision brief](lesson-revision.md). Review each lesson, implement the revised stage order and Lesson 2 copy, improve the remaining lessons where needed, and verify the new flows. Record the results here when implemented.
+- [x] Implement the [six-lesson revision brief](lesson-revision.md) and the [completed teaching decisions](../AGENTS.md). The stage order is **Predict → Try → Explain → Check → Challenge**. The milestone descriptions below document the original build.
+
+| Lesson | Review finding and change | Verification |
+| --- | --- | --- |
+| 1 | Name both solid circles and trace two flips before introducing identity. Ask for a completeness argument. | Enumerated all eight X/I triples. XII, IXI, IIX and XXX alone turn white to black. Ran all four in the Playground. |
+| 2 | Separate the repeat from a new preparation. Generate replay captions from the circuit. | Checked both starts, X versus H, immediate repeats and all batch sizes. Fixed draws yielded six zeros in ten with a 50% prediction. Expanded the nested square-root explanation at 320 px. |
+| 3 | Prompt the pause before H and distinguish it from an actual meter. | H–H and H–Z–H ended at 0 and 1. H–meter–H replayed the meter and gave 50/50 theory. |
+| 4 | Teach the 00 + 11 count before asking students to identify a pair. | Compared six preparations in Z and X. Only Ψ+ always disagreed in Z and agreed in X. Checked that setting changes clear counts. |
+| 5 | Separate the worked 10 example from the actual encoder and readout. | I decoded as 00 for a requested 10. With H omitted, 01 and 11 both had 50% for each of 01 and 11. Restoring H decoded each with certainty. |
+| 6 | Work through 01 first and let students choose the Challenge detector. | X restored 75% from 25%. For plus and 10, X readings of fresh reference and output were 0 and 1 after I, then 0 and 0 after Z. |
+
+The Node suite includes deterministic checks in `test/lessons.test.mjs`. `checks/browser.cjs` runs the six-lesson traversal in `checks/guided.cjs` and the standalone activities. Checks cover first attempts, retries, continuing after an error, previous stages, separate hints, optional solutions, skipped and reviewed status, live challenges, returning through review links and **Finish** opening the exit ticket. These automated checks do not replace the first-time learner pilot.
 
 ## Verification record
 

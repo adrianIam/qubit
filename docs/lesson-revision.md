@@ -1,8 +1,6 @@
-# Next build — review and revise the six guided lessons
+# Guided lesson revision
 
-**Status: pending implementation.** This is the brief for the next Codex build, following M1–M4 at [cab8099](https://github.com/adrianIam/qubit/tree/cab809935ddb7a342d70b0413d7a3d3ab003474c). It supersedes the old stage order and Lesson 2 wording in the [student scripts](lessons.md) for this revision.
-
-Start by reading each complete lesson in [the app](../js/lessons.mjs), its surrounding controls, the student scripts and the [teaching guide](teaching-guide.md). Review all six before editing. Then implement the changes below, including improvements identified in the other five lessons. Keep working examples that already meet the goals. Report a short finding, change or reason to retain, and verification for each lesson.
+**Status · Implemented.** This is the original revision brief following M1–M4 at [cab8099](https://github.com/adrianIam/qubit/tree/cab809935ddb7a342d70b0413d7a3d3ab003474c). The [completed teaching review](../AGENTS.md) takes precedence where the wording differs, including the shorter Lesson 2 Check and Challenge hint. The [student scripts](lessons.md) and [teaching guide](teaching-guide.md) reflect the implemented lessons. See the [verification record](implementation.md#guided-lesson-revision) for results and the outstanding first-time learner pilot.
 
 Assume undergraduate physics students who know fractions and percentages and may be new to quantum mechanics. Preserve the black and white circles and the credit to Akkoyun. Introduce symbols where students first need them. Let the experiment motivate the mathematics. Keep the essential explanation short enough to read beside the simulator.
 
@@ -79,7 +77,7 @@ Keep this caption accurate if the student changes the starting state or circuit,
 
 > Each outcome needs a probability of ½. Which positive number gives ½ when squared? It is √(½) = 1/√2, about 0.707. If both amplitudes were ½, the probabilities would add up to only ¼ + ¼ = ½.
 
-Use readable, accessible equations with spacing and a plain-text fallback. Preserve offline use. The Markdown here illustrates layout. The app currently renders the maths field as one paragraph.
+Use readable, accessible equations with spacing and a plain-text fallback. Preserve offline use. The Markdown here illustrates layout. The revised maths panel uses separate paragraphs, equations with spoken labels and a nested optional disclosure.
 
 ### 4. Check
 
@@ -129,9 +127,9 @@ Read the full flow in student order, including feedback, hints, labels, worked a
 
 ## Build and verify
 
-- [ ] Update [lesson data](../js/lessons.mjs) and [guide rendering](../js/guide.mjs). Give Predict, Try and Challenge distinct hint support. Replace assumptions about step numbers in question selection, answer storage, retry, status, comparison, progression and completion. Prefer shared stage names.
-- [ ] Update [app routing](../js/app.mjs). The current zero-based `[0,4]` shows static artwork on Predict and the old Check. After the swap, keep artwork on Predict and Check and the interactive experiment on Challenge. Preserve Previous, revisit links, focus and progress on returning.
-- [ ] Update the contextual wording in [Playground](../js/play.mjs). Test |0⟩ with H, |0⟩ with X, a different initial state, immediate repeated readings and H–measurement–H. Verify the text, actual replay and theory agree. Keep the existing physics model.
-- [ ] Update the [student scripts](lessons.md), [teaching guide](teaching-guide.md) and [README](../README.md) alongside the app. Keep challenge solutions separate from prompts and align the answer keys. Record implementation and test status in the [plan](implementation.md).
-- [ ] Extend [browser checks](../checks/browser.cjs) for all six lessons. Test both a wrong answer followed by retry and a correct first attempt. Exercise hint, solution, skipping, review and final exit-ticket navigation. Confirm the simulator is usable in every Challenge and a skipped solution is never shown as reviewed.
-- [ ] Follow the [README test commands](../README.md#for-contributors), including `node --test` and `node checks/browser.cjs`. Test keyboard use and narrow layouts with maths expanded. Never require a random sample to get closer to 50% on every run. Report checks actually run and any remaining limitations.
+- [x] Update [lesson data](../js/lessons.mjs) and [guide rendering](../js/guide.mjs). Give Predict, Try and Challenge distinct hint support. Replace assumptions about step numbers in question selection, answer storage, retry, status, comparison, progression and completion. Prefer shared stage names.
+- [x] Update [app routing](../js/app.mjs). The original zero-based `[0,4]` showed static artwork on Predict and the old Check. Keep artwork on Predict and Check and the interactive experiment on Challenge. Preserve Previous, revisit links, focus and progress on returning.
+- [x] Update the contextual wording in [Playground](../js/play.mjs). Test |0⟩ with H, |0⟩ with X, a different initial state, immediate repeated readings and H–measurement–H. Verify the text, actual replay and theory agree. Keep the existing physics model.
+- [x] Update the [student scripts](lessons.md), [teaching guide](teaching-guide.md) and [README](../README.md) alongside the app. Keep challenge solutions separate from prompts and align the answer keys. Record implementation and test status in the [plan](implementation.md).
+- [x] Extend [browser checks](../checks/browser.cjs) for all six lessons. Test both a wrong answer followed by retry and a correct first attempt. Exercise hint, solution, skipping, review and final exit-ticket navigation. Confirm the simulator is usable in every Challenge and a skipped solution is never shown as reviewed.
+- [x] Follow the [README test commands](../README.md#for-contributors), including `node --test` and `node checks/browser.cjs`. Test keyboard use and narrow layouts with maths expanded. Never require a random sample to get closer to 50% on every run. Report checks actually run and any remaining limitations.

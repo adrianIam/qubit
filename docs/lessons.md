@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Classroom alternatives and answer key](teaching-guide.md)
 
-These are the student-facing scripts for guided mode. For each activity, show the prediction before the result. Reveal the hint on request and the explanation after the attempt. Reserve the maths for an expandable panel. A student can complete lessons 1–4 without opening it.
+Choose a prediction before opening the feedback. Test it, then explain what you observed. Answer the Check before the optional Challenge. You can retry any Check. You can also continue after one attempt. The maths, hints and worked solutions are optional.
 
 ## Welcome
 
@@ -25,81 +25,663 @@ A circle summarises what we can predict. A detector gives one result per measure
 
 Choose **Start here** for a guided experiment or **Explore** to apply gates freely. It's fine to make a wrong prediction. Find the step where the result surprised you, then try again.
 
+In guided mode, select a gate, choose a circle and press **Continue** to apply it. Use **Next lesson** or **Finish** to advance even if you skip a Challenge.
+
 ## 1. Can you reverse a change?
 
-**Goal.** Read a circuit and predict a definite result.
+Read a circuit and predict a definite result.
 
-**Predict.** Prepare black. The X gate exchanges black and white. What will you see after two X gates?
+### Predict
 
-**Try.** Reset to |0⟩. Apply **X** once. Record the circle and the two probability bars. Apply **X** again. Now insert **I** between the two X gates and repeat.
+The black circle is |0⟩ (say “ket zero”). White is |1⟩. A gate is an operation on the qubit. Read the circuit from left to right. X swaps these two states. Start at black. What will you see after two X gates?
 
-**Hint.** Read one square at a time. I leaves the state alone.
+- Solid black
+- Solid white
+- A split circle
 
-**Explain.** The first X turns |0⟩ into |1⟩. The next X returns it to |0⟩. I stands for identity, so inserting it changes neither prediction. Applying a gate can be reversible. A measurement plays a different role.
+<details>
+<summary>Show hint</summary>
 
-**Challenge.** Starting from |1⟩, finish at |0⟩ with three gates drawn from X and I. Find two solutions. How many times must you use X?
+Follow the colour one flip at a time.
 
-**Show the maths.** Applying X twice gives the identity, written $X^2=I$. Any odd number of flips swaps the two starting states. Any even number restores them.
+</details>
+
+<details>
+<summary>After your attempt</summary>
+
+**Solid black**. Black → white → black. Each X swaps the two colours.
+
+</details>
+
+### Try
+
+1. Choose **Reset to |0⟩**.
+2. Apply X twice. Read the circles from left to right.
+3. P(0) is the chance of reading 0. Record it after each gate.
+4. Reset and try X, I, X. I means identity and leaves the state alone.
+
+<details>
+<summary>Show hint</summary>
+
+Compare the circles just before and after I.
+
+</details>
+
+### Explain
+
+X undoes its own change. The chance of reading 0 went from 100% to 0% and back to 100%. Inserting I left that pattern unchanged.
+
+<details>
+<summary>Show the maths</summary>
+
+**X² = I**
+
+X² means two successive operations. Apply X, then apply X again. Together they have the same effect as I.
+
+</details>
+
+### Check
+
+Start at 1. Apply X, I, X. What would you read?
+
+- 0
+- 1
+- Uncertain
+
+<details>
+<summary>After your attempt</summary>
+
+**1**. The first X gives 0, I keeps it there and the last X restores 1.
+
+</details>
+
+### Challenge · Find every route
+
+1. Start at white. Use exactly three gates, each X or I, to finish at black.
+2. Find every sequence. How do you know you have them all?
+
+<details>
+<summary>Show hint</summary>
+
+Group the sequences by the number of flips.
+
+</details>
+
+<details>
+<summary>Compare my findings</summary>
+
+The four routes are XII, IXI, IIX and XXX.
+
+An odd number of flips takes white to black. One X can occupy any of three places and three Xs give one more route. Zero or two flips return white. That accounts for every possibility.
+
+</details>
 
 ## 2. One detector reading or a hundred experiments?
 
-**Goal.** Distinguish a probability from a count and a fresh preparation from a repeated measurement.
+Compare a repeated measurement with fresh trials.
 
-**Predict.** Prepare |0⟩ and apply **H**, the Hadamard gate. It produces an equal superposition called **plus**, written |+⟩. Both bars read 50%. What can you predict about one reading? Must ten trials give exactly five zeros?
+### Predict
 
-**Try.**
+Start with a qubit in state |0⟩ (black). Applying the Hadamard gate (H) creates an equal superposition of |0⟩ and |1⟩ called the **plus state**, written |+⟩.
 
-1. Choose **Measure this qubit**. Write down the bit.
-2. Measure that same qubit again with the same detector setting. Do not apply a gate or reset. Record the second bit.
-3. Choose **Run fresh trials**. Run 10, then 100, then 1,000 trials of the original preparation and H. Each trial starts again from |0⟩.
-4. Record the fraction of zeros for each batch. Compare the observed frequency with the predicted probability.
+The circle is half black and half white. Each outcome has a 50% chance when we measure. If we prepare and measure a fresh qubit ten times, what can we predict?
 
-**Hint.** In step 2 the first measurement has already prepared a definite result. In step 3 each run starts before H.
+- One reading must be 0
+- Either bit is possible, with exactly five zeros in ten trials
+- Either bit is possible, and the count can vary
 
-**Explain.** In this ideal experiment the second measurement repeats the first result. With fresh preparations each run has an equal chance of 0 or 1. A batch can give 6 zeros and 4 ones. Larger batches typically give frequencies closer to 50%, though any individual batch can move further away.
+<details>
+<summary>Show hint</summary>
 
-**Challenge.** Find a preparation that always gives 1 and one that gives approximately half ones over many trials. Describe your procedure so a classmate can repeat it.
+If a coin is fair, does every group of ten tosses have to contain exactly five heads?
 
-**Show the maths.** When we know the qubit's preparation fully and it has a state of its own, we can describe it with a single vector called a pure state.
+</details>
 
-$$
-\lvert\psi\rangle=a\lvert0\rangle+b\lvert1\rangle.
-$$
+<details>
+<summary>After your attempt</summary>
 
-The symbol ψ (psi) names the state. The numbers $a$ and $b$ are **amplitudes**. Their squared magnitudes give the probabilities, $P(0)=|a|^2$ and $P(1)=|b|^2$. These add to 1. For plus, both amplitudes are $1/\sqrt{2}$, so each probability is $1/2$. If 6 of your 10 readings are zero, your measured frequency is $6/10=0.6$.
+**Either bit is possible, and the count can vary**. The bars describe chances. A batch could give six zeros and four ones.
+
+</details>
+
+### Try
+
+**One qubit**
+
+1. Reset to |0⟩ and apply H.
+2. Choose **Measure this qubit**. Record the bit.
+3. Measure again without resetting or applying a gate. Compare the two readings.
+
+**Fresh qubits**
+
+1. Choose **Run fresh trials** for 10, then 100, then 1,000 trials.
+2. Record the percentage of zeros in each batch. How close is each percentage to 50%?
+
+<details>
+<summary>Show hint</summary>
+
+Ten tosses of a fair coin might give seven heads and three tails. With more tosses, the percentage of heads usually gets closer to 50%, although it can move further away in any one batch. Do you see a similar pattern in your fresh trials? The coin models only independent trials in this setting.
+
+</details>
+
+### Explain
+
+The first measurement leaves the qubit in the state you just recorded. Measuring it again straight away with the same detector setting gives the same result.
+
+Each fresh trial starts over. After H on |0⟩, either result has a 50% chance. Six zeros in ten trials is an observed frequency of 60%. The predicted probability is still 50%.
+
+<details>
+<summary>Show the maths</summary>
+
+For a qubit prepared as in this experiment, we can write its state as
+
+**|ψ⟩ = a|0⟩ + b|1⟩**
+
+The symbol ψ (psi) names the state. The numbers a and b are **probability amplitudes**. Squaring their magnitudes gives the probability of each outcome.
+
+For the **plus state** |+⟩ from Step 1, both amplitudes are 1/√2.
+
+**P(0) = P(1) = (1/√2)² = ½ = 50%**
+
+Together the two probabilities add up to 100%.
+
+<details>
+<summary>Why 1/√2?</summary>
+
+Each outcome needs a probability of ½. Which positive number gives ½ when squared? It is √(½) = 1/√2, about 0.707. If both amplitudes were ½, the probabilities would add up to only ¼ + ¼ = ½.
+
+</details>
+
+</details>
+
+### Check
+
+You just measured 0. With the same detector and no other change, what comes next?
+
+- 0
+- 1
+- Equally likely
+
+<details>
+<summary>After your attempt</summary>
+
+**0**. The first measurement left the qubit in |0⟩. The same detector will read 0 again. To repeat the original 50/50 experiment, prepare the plus state again.
+
+</details>
+
+### Challenge · The mystery qubit
+
+A physicist uses the same method for every fresh preparation. Each qubit starts in |0⟩. Method A applies X. Method B applies H. You measure one qubit and get 1 (white).
+
+1. Can you tell which method the physicist used?
+2. Test each method in the simulator with 1, 10 and 100 fresh trials. Reset to |0⟩ before switching methods.
+3. Which observation would identify the method with certainty?
+4. If all 100 readings were 1, could you be absolutely certain?
+5. Would measuring the same qubit 100 times give you the same evidence?
+
+<details>
+<summary>Show hint</summary>
+
+Which outcomes are impossible?
+
+</details>
+
+<details>
+<summary>Compare my findings</summary>
+
+Both methods can produce a 1. Even one 0 rules out A in this ideal experiment. A always gives 1.
+
+A hundred ones from fresh trials strongly favour A. With B, the chance of that sequence is (½)¹⁰⁰, tiny but still possible. This is the probability of those data given B. It cannot tell us the probability of B given those data on its own.
+
+Repeating the measurement on the same qubit after the first 1 keeps giving 1 with either method. Only the first reading gives new evidence about the preparation.
+
+</details>
 
 ## 3. Can a sign change a detector reading?
 
-**Goal.** Use interference to distinguish two states that have identical Z probabilities.
+Compare two states with the same measurement probabilities.
 
-**Predict.** H makes a split circle from black. What do you expect a second H to do? What if you put a Z gate between the two H gates? The Z gate changes the sign of the |1⟩ contribution. The Z detector setting reads out 0 or 1. Choose the gate here.
+### Predict
 
-**Try.** Start both runs at |0⟩. Pause just before the final H and record the signs and both bars. Leave the qubit unmeasured until the end.
+H on |0⟩ gives plus. Z changes the sign on the white part to make minus, |−⟩. Both still give 50/50 readings. If we apply H once more to each, must the two results be the same?
 
-| Run | Operations in time order | Sign before last H | Final reading |
-| --- | --- | --- | --- |
-| A | H, H | Record it | Predict, then test |
-| B | H, Z, H | Record it | Predict, then test |
+- Yes
+- No
 
-**Hint.** Think of adding waves. Two equal contributions can add together or cancel. Look for the change that the bars alone miss.
+<details>
+<summary>Show hint</summary>
 
-**Explain.** Run A gives 0. Run B gives 1. Z changes plus into **minus**, written |−⟩, by changing the sign of the |1⟩ contribution. This difference between the two parts is a **relative phase**. The last H combines the amplitudes. In run A the contributions to 1 cancel. In run B the contributions to 0 cancel. This is **interference**.
+What can you see in the circles that the bars leave out?
 
-**Challenge.** Turn black into white without X or Y. Then repeat H, H with a Z-basis measurement between the H gates. Across many fresh runs, does the final result remain certain?
+</details>
 
-**After the challenge.** H, Z, H solves the first task. The intermediate measurement leaves either |0⟩ or |1⟩. H applied to either gives equal Z probabilities. The final certainty is lost. Watching a simulator's state diagram does not perform a measurement.
+<details>
+<summary>After your attempt</summary>
 
-**Show the maths.** Let $a$ and $b$ be the two input amplitudes. H produces
+**No**. The sign can affect the next gate even when the bars agree. Test how H uses the sign.
 
-$$
-a'=\frac{a+b}{\sqrt{2}},\qquad b'=\frac{a-b}{\sqrt{2}}.
-$$
+</details>
 
-Insert $a=b=1/\sqrt{2}$ and then $a=1/\sqrt{2},\ b=-1/\sqrt{2}$. Which output amplitude vanishes each time?
+### Try
 
-A minus sign on the **entire** state is a global phase. Multiplying both amplitudes by −1 leaves every measurement prediction unchanged. A minus sign on only one nonzero contribution can change interference.
+We call the signed contributions amplitudes. Z here is a gate. A meter records an outcome. Leave the meter alone at both pauses.
 
-### Optional gate reference
+**Run A**
+
+1. Reset to |0⟩. Apply H and pause.
+2. Sketch the sign and both percentages.
+3. Apply H again, then measure.
+
+**Run B**
+
+1. Reset to |0⟩. Apply H then Z.
+2. Pause and record the same details.
+3. Apply H and measure.
+
+<details>
+<summary>Show hint</summary>
+
+Compare the step immediately before the last H.
+
+</details>
+
+### Explain
+
+The final H combines two contributions, like adding waves. With plus they cancel for 1, so we get 0. With minus they cancel for 0, so we get 1.
+
+This is **interference**. The sign difference between the two parts is a **relative phase**. A sign on the whole state leaves all predictions unchanged.
+
+<details>
+<summary>Show the maths</summary>
+
+Call the input amplitudes a and b. H gives new amplitudes a′ for 0 and b′ for 1.
+
+**a′ = (a + b) / √2**
+
+**b′ = (a − b) / √2**
+
+For plus, a and b are equal. For minus, they have opposite signs and equal magnitudes. Which output vanishes each time?
+
+</details>
+
+### Check
+
+Which operation lets one reading distinguish plus from minus?
+
+- Measure directly
+- Apply H then measure
+- Apply X then measure
+
+<details>
+<summary>After your attempt</summary>
+
+**Apply H then measure**. H maps plus to 0 and minus to 1. The other choices give equal chances for either input.
+
+</details>
+
+### Challenge · Does a pause count as a measurement?
+
+1. Start at |0⟩, apply H, pause to inspect the circle, then apply H again.
+2. Run 100 fresh trials.
+3. Reset and insert **Measure this qubit** between the H gates.
+4. Run 100 more. Which experiment has a certain final result? Explain the difference.
+
+<details>
+<summary>Show hint</summary>
+
+What state reaches the last H in each case?
+
+</details>
+
+<details>
+<summary>Compare my findings</summary>
+
+Viewing the diagram leaves plus intact. The final H returns 0 with certainty.
+
+The meter leaves 0 or 1. H on either gives 50/50 final probabilities. Each trial in the second batch takes the intermediate measurement afresh.
+
+</details>
+
+## 4. What can a pair tell you?
+
+Investigate agreement between two detectors.
+
+### Predict
+
+Alice reads q0 and Bob reads q1. We write Alice first, so 01 means Alice saw 0 and Bob saw 1. Each sees 0 half the time. Must they agree half the time?
+
+- Yes, always
+- No, we need their paired results
+
+<details>
+<summary>Show hint</summary>
+
+Could their lists contain the same number of zeros in a different order?
+
+</details>
+
+<details>
+<summary>After your attempt</summary>
+
+**No, we need their paired results**. We need to know which results occurred together. Their lists could even match on every trial.
+
+</details>
+
+### Try
+
+**Round 1 · Z**
+
+1. Choose **Both detectors → Z**, our usual 0/1 measurement.
+2. Prepare **Independent plus states**. Use **Finish preparation** if shown.
+3. Choose **Run fresh trials** for 100 fresh pairs.
+4. Add the counts for 00 and 11 to count agreements.
+5. Record the result before changing the controls.
+6. Repeat for **Φ+** (phi plus). Use **Next step** to see H and controlled-NOT (CNOT). CNOT flips target q1 in the contribution where control q0 is 1.
+7. Repeat for **Shared random bit**. A coin chooses 00 or 11 on each run.
+
+**Round 2 · X**
+
+1. Now choose **Both detectors → X** and repeat the three preparations.
+2. This setting applies H before each readout. Here 0 means plus and 1 means minus. The X gate still means a bit flip.
+3. Compare the counts for each preparation across the two settings.
+
+<details>
+<summary>Show hint</summary>
+
+If you saw 48 pairs of 00 and 52 of 11, how many pairs disagreed?
+
+</details>
+
+### Explain
+
+Each local circle gives one person’s chances. The pair table tells us how their readings fit together.
+
+In Z the independent pair agrees half the time on average. Both Φ+ and the shared bit always agree. Agreement in one setting alone cannot show entanglement.
+
+In X, independent plus gives only 00, Φ+ gives 00 or 11, and the shared bit gives all four outcomes equally often in theory.
+
+**Entanglement** means the joint quantum state cannot be reproduced by giving the two systems separate states, even with shared randomness. This comparison is not a Bell inequality test.
+
+<details>
+<summary>Show the maths</summary>
+
+The amplitudes belong to whole pairs. The ± symbol stands for a choice of plus or minus.
+
+**|Φ±⟩ = (|00⟩ ± |11⟩) / √2**
+
+**|Ψ±⟩ = (|01⟩ ± |10⟩) / √2**
+
+</details>
+
+### Check
+
+Which results count as agreement?
+
+- 00 and 11
+- 01 and 10
+- Only 00
+
+<details>
+<summary>After your attempt</summary>
+
+**00 and 11**. Compare the two bits within each trial. They match in both 00 and 11.
+
+</details>
+
+### Challenge · Identify a mystery pair
+
+An unknown Bell pair always disagrees in Z and always agrees in X. Which pair could it be?
+
+1. Test Φ+, Φ−, Ψ+ and Ψ− with fresh pairs.
+2. Could Alice identify it alone?
+
+<details>
+<summary>Show hint</summary>
+
+Change only the sign first, then only the Greek letter.
+
+</details>
+
+<details>
+<summary>Compare my findings</summary>
+
+The mystery pair is Ψ+ (psi plus). Φ pairs agree in Z, Ψ pairs disagree. Plus pairs agree in X, minus pairs disagree.
+
+Alice cannot tell alone. Each individual record stays 50/50 in theory. The patterns are ideal predictions. Your finite counts are observations.
+
+</details>
+
+## 5. Can one travelling qubit carry a two-bit message?
+
+Trace the qubits and message in superdense coding.
+
+### Predict
+
+Alice and Bob share Φ+, with contributions 00 and 11. Alice wants to send 10. Which gate on her qubit changes the relative sign while keeping those two possible readings?
+
+- I
+- X
+- Z
+
+<details>
+<summary>Show hint</summary>
+
+Think back to the sign on the white half in Lesson 3.
+
+</details>
+
+<details>
+<summary>After your attempt</summary>
+
+**Z**. Z changes the sign on 11. Both 00 and 11 keep their original chances.
+
+</details>
+
+### Try
+
+**Encoder guide** · Alice operates on q0.
+
+| Bits | Operation in time order |
+| --- | --- |
+| 00 | I |
+| 01 | X |
+| 10 | Z |
+| 11 | X then Z |
+
+1. Choose **Message to send → 10**.
+2. Build the shared pair with H and CNOT.
+3. Under **Alice’s operation on q0**, choose Z.
+4. Apply it, then send q0. Who holds each qubit before and after sending?
+5. Follow Bob’s CNOT, H and **Measure both**.
+6. Try 01 next. Select Alice’s operation again.
+
+<details>
+<summary>Show hint</summary>
+
+Compare the intended bits with the bits Bob actually read.
+
+</details>
+
+### Explain
+
+**Worked example** · For 10, Z makes Φ−. Bob now holds both qubits. His CNOT leaves q0 in minus and q1 in 0. H turns minus into 1. The meter reads 10.
+
+Sending one qubit worked because the pair was shared beforehand.
+
+<details>
+<summary>Show the maths</summary>
+
+The encoders I, X, Z and X then Z produce Φ+, Ψ+, Φ− and Ψ− respectively, up to a common phase.
+
+In a matrix product the rightmost operator acts first. Alice’s X then Z is written ZX. Bob uses CNOT with control q0 and target q1, then H on q0.
+
+</details>
+
+### Check
+
+After the pair is shared, what travels from Alice to Bob for one message?
+
+- One qubit
+- Two qubits
+- Two classical bits
+
+<details>
+<summary>After your attempt</summary>
+
+**One qubit**. Alice sends q0. Bob already has the other half, q1.
+
+</details>
+
+### Challenge · A missing gate
+
+1. Send 11 with X then Z.
+2. After Bob’s CNOT, choose **Skip H**.
+3. Before measuring, inspect both sets of bars. Could Bob tell 11 from 01 using just those two Z readings?
+4. Try 01 with its correct encoder and the same missing gate.
+5. Restore H and compare.
+
+<details>
+<summary>Show hint</summary>
+
+Which gate turns a relative sign into a definite reading?
+
+</details>
+
+<details>
+<summary>Compare my findings</summary>
+
+Both skipped circuits give 01 or 11 with equal chances. The second bit stays 1 and the first is random in Z. One lucky match proves little.
+
+The sign still differs before measurement. Restoring H turns that difference into a definite first bit and gives the intended messages with certainty.
+
+</details>
+
+## 6. What travels in teleportation?
+
+Follow the input state and Alice’s message.
+
+### Predict
+
+Alice holds the input q0. She and Bob already share Φ+ on q1 and q2. Alice will measure q0 and q1. Would changing the input from 75% zeros to 25% zeros change how often she sends 00?
+
+- Yes
+- No
+
+<details>
+<summary>Show hint</summary>
+
+Imagine sorting Alice’s messages by input. Which frequency would you compare across the two groups?
+
+</details>
+
+<details>
+<summary>After your attempt</summary>
+
+**No**. Each two-bit outcome has probability ¼ for either input. These are ideal probabilities. Actual counts can vary.
+
+</details>
+
+### Try
+
+**Before sending**
+
+1. Set **P(0)** to 75%.
+2. Prepare the shared pair, apply CNOT from q0 to q1, then H on q0.
+3. Choose **Sample Alice’s result**.
+4. Before sending, compare Bob’s local bars with the preparation record. The record is a drawing.
+
+**Work through 01**
+
+1. Use **Another result → Inspect a possible result → 01**. Inspection is a simulator aid. Alice cannot select her outcome.
+2. Send both bits. Bob now has a 25% chance of 0.
+3. Choose X, apply it and compare with the original 75%.
+4. Try a different input. What changes?
+
+<details>
+<summary>Show hint</summary>
+
+Read q0 first, then q1. Which contributions exchanged places?
+
+</details>
+
+### Explain
+
+Alice sends two ordinary bits. They tell Bob which change to undo. Before they arrive his local readings reveal nothing about the input.
+
+Alice’s measurement removes the original state from q0. Only the drawing remains as a reference. No second copy survives.
+
+**No-cloning** means it is impossible to copy an arbitrary unknown state perfectly.
+
+**General corrections** · Read Alice’s bits in q0, q1 order. Bob operates on q2.
+
+| Bits | Operation in time order |
+| --- | --- |
+| 00 | I |
+| 01 | X |
+| 10 | Z |
+| 11 | X then Z |
+
+A correction that works on one input may fail on another. For 11, reversing the order changes only a common sign. For more practice, inspect all four results with different inputs.
+
+<details>
+<summary>Show the maths</summary>
+
+Call the input amplitudes a and b. In branch 01 Bob has b and a in that order.
+
+**b|0⟩ + a|1⟩ → a|0⟩ + b|1⟩**
+
+In branch 10 Bob has a and −b. Z reverses that sign change.
+
+</details>
+
+### Check
+
+In the 01 example the two amplitudes exchanged places. Which gate swaps them back for any input?
+
+- I
+- X
+- Z
+
+<details>
+<summary>After your attempt</summary>
+
+**X**. X swaps the two contributions. Z changes a sign.
+
+</details>
+
+### Challenge · Catch a missing sign
+
+1. Reset. Choose **Plus**, prepare the pair and follow Alice’s gates.
+2. Inspect 10, send both bits and apply I instead of Z.
+3. The usual probabilities match. Which detector could reveal the error?
+4. Predict both readings, test them and repeat with Z as the correction.
+
+<details>
+<summary>Show hint</summary>
+
+Recall how you distinguished plus from minus.
+
+</details>
+
+<details>
+<summary>Compare my findings</summary>
+
+With I as the correction, the output is minus. Both states give 50/50 in Z.
+
+In X the reference gives 0 and the uncorrected output gives 1. After Z both give 0 in X.
+
+This test distinguishes these known alternatives. One reading cannot certify an arbitrary unknown state.
+
+</details>
+
+## Finish
+
+Explain to a partner why two circles with identical probabilities can lead to different final readings. Give an example involving one qubit and another involving a pair. Name the extra operation or measurement setting you would use to tell the preparations apart.
+
+Open **Quiz → Exit ticket** for the three written questions. After Lesson 6, **Finish** opens the ticket directly.
+
+<details>
+<summary>Optional gate reference</summary>
 
 | Gate | What it does to the amplitude pair (a, b) |
 | --- | --- |
@@ -117,75 +699,4 @@ $$
 \begin{pmatrix}a\\b\end{pmatrix}.
 $$
 
-## 4. What can a pair tell you?
-
-**Goal.** Explain why two 50/50 circles alone cannot tell you whether the results will agree.
-
-**Predict.** Alice has qubit q0 and Bob has q1. We write Alice's bit first, so 01 means Alice saw 0 and Bob saw 1. If both people see zeros about half the time, must their readings agree half the time?
-
-**Try.** Compare three ways to prepare a fresh pair. For each, run 100 trials and record the four counts 00, 01, 10 and 11.
-
-1. **Independent plus states.** Start with 00 and apply H to each qubit.
-2. **Bell pair Φ+** (“phi plus”). Start with 00. Apply H to q0, then **CNOT** from q0 to q1. CNOT flips the target q1 on the part where the control q0 is 1 and leaves the other part alone.
-3. **Shared random bit.** Toss a fair coin for each preparation. Prepare 00 for heads or 11 for tails.
-
-**Hint.** Compare how often Alice sees zero with how often the two bits match. These answer different questions.
-
-**Explain.** In the Z basis all three preparations give each person a 50% chance of zero. The independent pair has four equally likely outcomes. For the Bell pair and shared random bit, only 00 and 11 occur. Agreement in this one setting alone cannot establish entanglement.
-
-**Change the detector setting.** Choose **X basis** on both wires. This applies H to each just before the usual readout. Choosing this setting differs from applying an X gate. Here 0 means plus and 1 means minus. Try all three preparations again. The independent plus states give 00 every time. Φ+ still gives matching bits. The shared random bit now gives all four outcomes equally often. These settings distinguish the three preparations you tested.
-
-**Challenge.** Explore Φ−, Ψ+ (“psi plus”) and Ψ−. Which change affects agreement in the Z basis? Which affects agreement in the X basis? Can Alice use her local record alone to tell which Bell pair she received?
-
-**Show the maths.** A joint state lists amplitudes for whole pairs. The four Bell states are
-
-$$
-\lvert\Phi^\pm\rangle=\frac{\lvert00\rangle\pm\lvert11\rangle}{\sqrt{2}},
-\qquad
-\lvert\Psi^\pm\rangle=\frac{\lvert01\rangle\pm\lvert10\rangle}{\sqrt{2}}.
-$$
-
-An entangled pure state cannot be written as a product of two individual qubit states. For Φ+, two independent 50/50 states would also produce 01 and 10. Their absence rules out that product description. A shared random bit is a mixture of preparations, which is why we also tested another setting.
-
-## 5. Can one travelling qubit carry a two-bit message?
-
-**Goal.** Account for the resources used in superdense coding.
-
-**Predict.** Alice and Bob already share Φ+. Alice wants Bob to read 10. Which operation can change the pair's relative sign while leaving its Z outcomes unchanged?
-
-**Try.** Choose 10. Apply a gate to Alice's q0. Send q0 to Bob. Bob now holds both qubits. Step through **CNOT from q0 to q1**, then **H on q0**, then **Measure both**. Compare the decoded bits with your message. Try the other messages.
-
-**Hint.** The first message bit tells Alice whether to change the phase with Z. The second tells her whether to flip with X. If both are needed, apply X first.
-
-**Explain.** For 10, Z turns Φ+ into Φ−. Bob's CNOT leaves q0 in minus and q1 in 0. H changes minus to 1. Measurement reads 10. H combines amplitudes reversibly. The meter records the result. The experiment uses one previously shared entangled pair and one transmitted qubit for each two-bit message.
-
-**Challenge.** Send 11. Try decoding without the last H. Which message bit becomes unpredictable?
-
-**Show the maths.** The four encodings I, X, Z and X followed by Z produce Φ+, Ψ+, Φ− and Ψ− respectively, up to an overall phase. Bob's operations map these four alternatives onto four distinct two-bit readings.
-
-## 6. What travels in teleportation?
-
-**Goal.** Trace an unknown state through a protocol using shared entanglement and two classical bits.
-
-**Predict.** Alice holds the input q0. Alice and Bob also share a Bell pair on q1 and q2. Alice will measure her two qubits. Will the two bits she sends reveal the input probabilities?
-
-**Try.**
-
-1. Prepare q0 with P(0) = 75%. The probability of 1 is 25%. Save the preparation diagram for comparison.
-2. Prepare Φ+ on q1 and q2. Apply CNOT from q0 to q1, then H on q0.
-3. Sample Alice's two bits in order q0, q1. Inspect the outcome before sending the message. What information does Bob have locally?
-4. Send both bits. Inspect Bob's conditional state. Choose a correction on q2 and compare the result with the preparation record.
-5. Inspect each possible result. This simulator lets you study a branch. Alice cannot select a measurement result in the experiment.
-6. Repeat with the minus state. Compare both the signs and the probabilities.
-
-**Hint.** The second bit tells Bob whether to apply X. The first tells him whether to apply Z. Apply X before Z when both bits are 1.
-
-**Explain.** Each two-bit result has probability 1/4, whatever the input. Without Alice's message, Bob's local statistics reveal nothing about that input. With the two bits, Bob can undo the corresponding change. Alice's measurement removes the original state from q0. The saved drawing is a record of the preparation. There is no second surviving copy. Teleportation respects the no-cloning principle and requires ordinary communication.
-
-**Challenge.** Inspect 10 with a plus input. Skip Z. The Z probabilities look right. What measurement could reveal the error?
-
-**Show the maths.** For an input $a\lvert0\rangle+b\lvert1\rangle$, branch 01 leaves Bob with $b\lvert0\rangle+a\lvert1\rangle$. X swaps the amplitudes back. For branch 10 the state is $a\lvert0\rangle-b\lvert1\rangle$. Z reverses the sign change. Compare whole states up to a common phase. One detector reading cannot certify an unknown state.
-
-## Finish
-
-Explain to a partner why two circles with identical probabilities can lead to different final readings. Give an example involving one qubit and another involving a pair. Name the extra operation or measurement setting you would use to tell the preparations apart.
+</details>

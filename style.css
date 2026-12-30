@@ -90,7 +90,7 @@ li{margin:.55rem 0}
 .gates button{padding:.45rem .12rem;font-size:.78rem}
 .gates b{display:block;font-size:1.3rem}
 .circuit{display:flex;overflow:auto;padding:.7rem 0}
-.snapshot{flex:none;text-align:center}
+.snapshot{position:relative;flex:none;text-align:center}
 .wire{display:block;background:linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat;padding:0 14px}
 .wire b{padding:0 .3rem}
 .snapshot:last-child b{background:var(--accent);color:#151515}
@@ -171,3 +171,21 @@ th,td{border-bottom:1px solid var(--line);padding:.6rem .4rem}
 #questions li{border-top:1px solid var(--line);padding:1rem 0}
 textarea{display:block;width:100%;margin-top:.65rem;background:var(--bg);color:inherit;border:1px solid var(--line);font:inherit;padding:.5rem;border-radius:8px}
 .routeNote{margin-top:.8rem;max-width:27rem}
+.activity,.lesson{min-width:0}
+.lesson .qopt{display:flex;align-items:center;gap:.75rem}
+.lesson h3{margin:1.3rem 0 .6rem}
+.lesson h3+ol{margin-top:0}
+.lesson .actions+.small,.lesson .pred p:last-child{margin-bottom:0}
+.operations{margin:1rem 0;text-align:center;font-size:.95rem}
+.operations caption{margin-bottom:.35rem}
+.operations th,.operations td{padding:.35rem .5rem}
+.maths{padding:1rem;background:var(--faint);border-radius:10px}
+.maths:not([open]) summary,.maths p:last-child{margin-bottom:0}
+.formula{font:1.15rem/1.6 Georgia,serif;text-align:center;letter-spacing:.02em;text-wrap:balance}
+.formula span{display:inline-block;max-width:100%}
+.jump{display:none}
+@media(max-width:980px){
+  .jump{display:block;width:fit-content;margin-top:1rem;padding:.5rem 0}
+}
+.gateNote{margin-bottom:.65rem}
+#trialCaption{margin:.75rem 0 0}

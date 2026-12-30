@@ -16,7 +16,7 @@ const steps=['Prepare the input on Alice’s q0. Bob holds q2.',
   'Alice applied H on q0. Her meter will read q0 first, then q1.'];
 const actions=['Prepare shared pair','CNOT · q0 → q1','H on q0'];
 
-function correctionView(input,branch,correction,reading){
+function correctionView(input,branch,correction,reading,stage){
   const result=sequence(branch.bob,correction);
   const matches=equivalent(result,input);
   const all=generalCorrection(branch.outcome,correction);
@@ -25,28 +25,32 @@ function correctionView(input,branch,correction,reading){
   if(matches) feedback=all?'This correction works for every input on this branch.':
     'This works for this input. Try a different preparation before using it as a general rule.';
   else if(differs('Z')) feedback='The probabilities differ. Check whether the amplitudes need to exchange places.';
-  else if(differs('X')) feedback='The Z probabilities match, but the relative phase differs. Try the X detector.';
+  else if(stage==='Challenge' && !reading) feedback='The Z probabilities match, but the relative phase differs. Predict the two readings before testing a setting.';
+  else if(differs('X')) feedback=reading?.setting==='X'?
+    'The relative phase differs. The X detector is sensitive to that difference.':
+    'The Z probabilities match, but the relative phase differs. Try the X detector.';
   else feedback='The relative phase differs. Even X and Z together miss this difference. Compare the i signs in the diagrams.';
   return `<div class="readout grid"><b>Bob after ${[...correction].join(' then ')}</b>${single(result,92)}</div>
     <div id="recovery" role="status"><b>${matches?'Recovered':'Different state'}</b> · ${feedback}</div>
     <details><summary>Show the maths</summary><p>Squared overlap = ${number(overlap(input,result))}. A value of 1 means the whole states agree up to a common phase.</p></details>
     <button id="again">Try another correction</button>
     <hr><strong>Test the output</strong>
-    <p>Use fresh preparations of the input and protocol. Inspect branch ${branch.bits} again with the same correction and compare one reading of each.</p>
+    <p>Each test measures a fresh reference input and the output of a fresh protocol run on branch ${branch.bits}, using the same correction.</p>
+    <p class="small"><b>Measure in X</b> sets the detector. Choosing X as a correction applies a bit flip.</p>
     <div class="row">${['Z','X'].map(v=>`<button data-read="${v}">Measure in ${v}</button>`).join('')}</div>
-    <p role="status">${reading?`${reading.setting} readings · Input ${reading.input}, output ${reading.output}. One reading cannot certify an unknown state.`:''}</p>
+    <p id="trialReading">${reading?`${reading.setting} readings · Input ${reading.input}, output ${reading.output}. One reading cannot certify an unknown state.`:''}</p>
     <button id="ckTel">Checkpoint quiz</button>`;
 }
 
-export function renderTel(root,checkpoint){
+export function renderTel(root,checkpoint,stage){
   const {step,preset,p,branch,correction,reading}=tel;
   const input=inputState();
   const circuit=teleportSteps(input);
   root.innerHTML=`<section class="bench">
-    <div class="spread"><strong>Teleportation</strong><span class="eyebrow">Step ${step+1} of 7</span></div>
+    <div class="spread"><strong>Teleportation</strong><span class="eyebrow">Circuit · ${step+1} of 7</span></div>
     ${step===0?`<div class="row actions"><label>Input <select id="preset">${Object.entries(presets).map(([v,label])=>option(v,preset,label)).join('')}</select></label>
-      ${preset==='real'?`<label>P(0) <input type="range" id="telSlider" min="0" max="100" value="${Math.round(p*100)}"></label>`:''}</div>
-      <p class="small">P(0) is the chance of 0. A split circle means both outcomes are possible. Use the bars for their shares. The symbol i marks a quarter turn in phase.</p>`:''}
+      ${preset==='real'?`<label>P(0) <input type="range" id="telSlider" aria-valuetext="${percent(p)}" min="0" max="100" value="${Math.round(p*100)}"></label>`:''}</div>
+      <p class="small">P(0) is the chance of 0. A split circle is schematic. Read the labelled bars for the chances of 0 and 1.${preset==='complex'?' The symbol i marks a quarter turn in phase.':''}</p>`:''}
     <div class="record"><b>Preparation record · q0</b><div id="record">${single(input,step?62:112)}</div>
       ${step?'<span class="small">Saved diagram only</span>':''}</div>
     ${step<=3?`<p id="telStatus">${steps[step]}</p>
@@ -61,7 +65,7 @@ export function renderTel(root,checkpoint){
         <button class="gate" id="send">Send both bits</button>`:
         `<div class="readout grid"><b>Bob / q2 before correction</b>${single(branch.bob,88)}</div>
         ${step===5?`<div class="row"><label>Bob’s correction <select id="correction">${[...operations,'ZX'].map(g=>option(g,correction,[...g].join(' then '))).join('')}</select></label>
-          <button class="gate" id="correct">Apply correction</button></div>`:correctionView(input,branch,correction,reading)}`}`:''}
+          <button class="gate" id="correct">Apply correction</button></div>`:correctionView(input,branch,correction,reading,stage)}`}`:''}
     <div class="row actions">
       ${step<3?`<button class="gate" id="telNext">${actions[step]}</button>`:''}
       ${step>3?'<button id="another">Another result</button>':''}
@@ -72,9 +76,9 @@ export function renderTel(root,checkpoint){
   const find=s=>root.querySelector(s);
   function update(changes,focus){
     Object.assign(tel,changes);
-    renderTel(root,checkpoint);
+    renderTel(root,checkpoint,stage);
     find(focus).focus();
-    document.querySelector('#announce').textContent=find('#recovery')?.textContent??find('#telStatus').textContent;
+    document.querySelector('#announce').textContent=find('#trialReading')?.textContent||find('#recovery')?.textContent||find('#telStatus').textContent;
   }
   const nextFocus=['#telNext','#telNext','#telNext','#sample','#send','#correction','#again'];
   find('#telReset').onclick=()=>update(initial,'#preset');

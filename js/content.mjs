@@ -5,48 +5,48 @@ const visual=(opts,target)=>({visual:true,opts,c:opts.findIndex(s=>equivalent(s,
 const encoder=(choices,message)=>choices.findIndex(g=>probabilities(denseSteps(g).at(-1).state)[message]>.999999999);
 export const CHECKPOINTS={
  bell:[
-  {q:'In \u03A6+, if q0 is measured as |0\u27E9, what will q1 be?', opts:['|0\u27E9','|1\u27E9','Undetermined'],c:0,
-   ex:'\u03A6+ = (|00\u27E9+|11\u27E9)/\u221A2 \u2014 the outcomes are perfectly correlated.'},
+  {q:'For Φ+ in Z, Alice reads 0. What does Bob read?', opts:['0','1','Either bit'],c:0,
+   ex:'Φ+ gives only 00 or 11 in Z. The only result starting with 0 is 00.'},
   {q:'Which gate creates the initial superposition on q0 before CNOT?', opts:['X','H','Z'],c:1,
-   ex:'H turns a solid circle into a half-black/half-white one.'},
-  {q:'CNOT rule: if control q0 is 0, what happens to target q1?', opts:['It flips','It stays the same','It turns white'],c:1,
-   ex:'Black (\u2223 0\u27E9) on the control never triggers a flip.'},
-  {q:'To build \u03A8+ = (|01\u27E9+|10\u27E9)/\u221A2, what extra gate is applied to q1 first?', opts:['X','Z','H'],c:0,
-   ex:'X flips q1 to |1\u27E9 before entangling.'}
+   ex:'H on |0⟩ makes plus. Both readings have a 50% chance.'},
+  {q:'For CNOT, if control q0 is 0, what happens to target q1?', opts:['It flips','It stays the same','It turns white'],c:1,
+   ex:'Only a 1 on the control triggers a flip.'},
+  {q:'Both local circles show 50/50 in Z. How can you count agreements?', opts:['Add 00 and 11','Add 01 and 10','Count Alice’s zeros'],c:0,
+   ex:'The two bits match in 00 and 11. The local circles alone cannot tell you how often they match.'}
  ],
  dense:[
-  {q:'Which gate sequence sends the message 11?', opts:['I','X only','X then Z'],c:encoder(['I','X','XZ'],3), ex:'Alice applies X then Z to encode 11.'},
-  {q:'Sending 10, which gate does Alice apply?', opts:['Z','X','I'],c:encoder(['Z','X','I'],2), ex:'Z changes the sign of the |11⟩ contribution.'},
-  {q:'How many classical bits does superdense coding send per qubit transmitted?', opts:['1','2','4'],c:1, ex:'That\u2019s the whole point \u2014 2 bits over 1 qubit, using pre-shared entanglement.'},
-  {q:'What does Bob apply to Alice\u2019s qubit after receiving it, besides CNOT?', opts:['H','Y','Nothing'],c:0, ex:'H combines the amplitudes reversibly. A separate measurement records the bits.'}
+  {q:'Which gate sequence sends the message 11?', opts:['I','X only','X then Z'],c:encoder(['I','X','XZ'],3), ex:'X changes which bits are paired and Z changes their relative sign. Bob decodes both changes.'},
+  {q:'To send 10, which gate does Alice apply?', opts:['Z','X','I'],c:encoder(['Z','X','I'],2), ex:'Z changes the sign of the |11⟩ contribution.'},
+  {q:'How many ordinary bits can Alice send with one travelling qubit and a shared Bell pair?', opts:['1','2','4'],c:1, ex:'Bob already has half the pair. Together the qubits let him distinguish four two-bit messages.'},
+  {q:'After CNOT and before measurement, what does Bob apply to q0?', opts:['H','X','Nothing'],c:0, ex:'H turns the relative sign into a definite bit. The meter records it.'}
  ],
  tel:[
-  {q:'What does Bob recover through teleportation?', opts:['A quantum state','Classical bits only','Energy'],c:0, ex:'It transfers q0\u2019s exact amplitude pattern to q2, without physically moving q0.'},
-  {q:'If Alice measures q0,q1 = white,white (11), which correction works for every input?', opts:['I','X then Z','Z only'],c:['I','XZ','Z'].findIndex(g=>generalCorrection(3,g)), ex:'X then Z restores the original state up to a common phase.'},
-  {q:'Why read the joint state of all three wires before measurement?', opts:['It gives all three qubits the same state','q1 can be correlated with q0 and q2','q1 has no state'],c:1, ex:'Individual circles show local chances. Correlations live in the joint state.'},
-  {q:'Which theorem forbids keeping a perfect copy of an unknown input?', opts:['No-cloning theorem','Bell\u2019s theorem','Heisenberg uncertainty'],c:0, ex:'Alice’s measurement removes the original state from q0. No second copy survives.'}
+  {q:'What does Bob recover through teleportation?', opts:['A quantum state','Classical bits only','Energy'],c:0, ex:'Bob uses the shared pair and Alice’s two bits to recover the input state on q2.'},
+  {q:'Alice reports 01 in q0, q1 order. Which correction works for every input?', opts:['I','X','Z'],c:['I','X','Z'].findIndex(g=>generalCorrection(1,g)), ex:'X swaps the two contributions back.'},
+  {q:'Before Alice sends her bits, what do Bob’s local bars tell him about the input?', opts:['Its probabilities','Nothing about the input','Its relative sign'],c:1, ex:'His local chances stay 50/50 for every input until he learns her result.'},
+  {q:'Why is the preparation record consistent with no-cloning?', opts:['Only the drawing remains','Alice keeps q0 in its original state','The drawing is a second qubit'],c:0, ex:'Alice’s measurement removes the original state. A drawing records the preparation.'}
  ]
 };
 export const QUIZ_BANK=[
- {lesson:0,q:'Which circle represents |0\u27E9?', ...visual([S0,S1,apply(S0,'H')],S0), ex:'A solid black circle is |0\u27E9.'},
- {lesson:1,q:'What does the Hadamard gate do to a solid circle?', opts:['Nothing','Splits it half black/half white','Turns it entirely white'],c:1, ex:'H creates an equal superposition, shown as a 50/50 split.'},
- {lesson:2,q:'Which of these shows H|1\u27E9?', ...visual([apply(S0,'H'),apply(S1,'H'),S1],apply(S1,'H')), ex:'H|1\u27E9=(|0\u27E9\u2212|1\u27E9)/\u221A2 \u2014 the white (right) half is marked with a minus.'},
- {lesson:0,q:'Pauli-X on a qubit is best described as:', opts:['A phase flip','A bit flip (swap colors)','No operation'],c:1, ex:'X swaps black\u2194white, exactly like classical NOT.'},
- {lesson:2,q:'Pauli-Y differs from X because it also adds:', opts:['A ratio change','An i (or \u2212i) phase factor','A second qubit'],c:1, ex:'Y=iXZ, so a phase factor appears alongside the bit flip.'},
- {lesson:2,q:'Which basis states give the same Z readings after the Z gate?', opts:['|0\u27E9','|1\u27E9','Both'],c:2, ex:'Z leaves |0⟩ alone. On |1⟩ alone it adds a common phase.'},
- {lesson:3,q:'In the CNOT rule, a black (|0\u27E9) control component:', opts:['Always flips the target', 'Never flips the target', 'Depends on the target color'],c:1, ex:'Only a white (|1\u27E9) control half triggers a flip on the target.'},
- {lesson:3,q:'Two qubits are entangled. If q0 collapses to black, q1 in a \u03A6+ pair will be:', opts:['Black','White','Random, unrelated to q0'],c:0, ex:'\u03A6+ correlates outcomes: both same color.'},
- {lesson:4,q:'Superdense coding sends how many classical bits per qubit physically transmitted?', opts:['1','2','0'],c:1, ex:'That\u2019s the protocol\u2019s whole advantage \u2014 thanks to pre-shared entanglement.'},
- {lesson:4,q:'To send the message 01 in superdense coding, Alice applies:', opts:['I','X','Z'],c:encoder(['I','X','Z'],1), ex:'A Pauli-X gate encodes 01.'},
- {lesson:5,q:'In teleportation, what is physically sent from Alice to Bob?', opts:['The original qubit q0','Only classical bits (the measurement results)','Nothing'],c:1, ex:'Only 2 classical bits travel; q2 is corrected locally by Bob using them.'},
- {lesson:5,q:'Why can\u2019t Alice just copy q0 and send the copy?', opts:['It would be too slow','The no-cloning theorem forbids copying unknown quantum states','Copying uses too much energy'],c:1, ex:'Alice’s measurement removes the original state. Bob needs her two bits to recover it.'}
+ {lesson:0,q:'Which circle represents |0⟩?', ...visual([S0,S1,apply(S0,'H')],S0), ex:'A solid black circle is |0⟩.'},
+ {lesson:1,q:'What does H on |0⟩ prepare?', opts:['White','Plus, with two equal chances','A single recorded bit'],c:1, ex:'H prepares plus. You need a meter to record a bit.'},
+ {lesson:2,q:'Start at black and apply H, then Z. Which circle do you see?', ...visual([apply(S0,'H'),apply(S1,'H'),S1],apply(apply(S0,'H'),'Z')), ex:'Z changes plus to minus. Look for the minus sign on white.'},
+ {lesson:0,q:'What does X do to black and white?', opts:['Changes only a sign','Swaps the colours','Leaves both alone'],c:1, ex:'X flips black to white and white to black.'},
+ {lesson:2,q:'Why do H, H and H, Z, H give different readings from black?', opts:['Z measures the qubit','The sign changes which contributions cancel','Z makes white more likely immediately'],c:1, ex:'The last H combines the contributions. They cancel for 1 with plus and for 0 with minus.'},
+ {lesson:1,q:'How can you estimate the chance of 0 after H on black?', opts:['Measure one qubit repeatedly','Count the white halves','Repeat the preparation for every trial'],c:2, ex:'The first measurement leaves a definite state. Each fresh trial starts over before H.'},
+ {lesson:3,q:'During CNOT, when does control q0 flip target q1?', opts:['When q0 is 0','When q0 is 1','Whenever q1 is 1'],c:1, ex:'CNOT flips the target only in contributions with a 1 on the control.'},
+ {lesson:3,q:'Which preparation always gives 00 when both detectors measure X?', opts:['Independent plus states','Φ+','Shared random bit'],c:0, ex:'Each detector applies H before reading. H takes plus to 0 on each wire.'},
+ {lesson:4,q:'After sharing a Bell pair, how many qubits does Alice send for a two-bit message?', opts:['2','1','0'],c:1, ex:'She sends q0. Bob already holds q1.'},
+ {lesson:4,q:'To send the message 01 in superdense coding, what does Alice apply?', opts:['I','X','Z'],c:encoder(['I','X','Z'],1), ex:'X flips Alice’s qubit. Bob decodes the resulting pair as 01.'},
+ {lesson:5,q:'In teleportation, what travels from Alice to Bob after they share a pair?', opts:['The original qubit q0','Two ordinary bits','Nothing'],c:1, ex:'Alice sends her two readings. Bob uses them to correct q2.'},
+ {lesson:5,q:'Why can’t Alice just copy q0 and send the copy?', opts:['It would be too slow','No-cloning forbids perfectly copying an arbitrary unknown state','Copying uses too much energy'],c:1, ex:'Alice’s measurement removes the original state. Bob needs her two bits to recover it.'}
 ];
 export const ABOUT_HTML = `
 <h1>About Qubit Circles</h1>
 <p>This introductory lab uses <a href="https://arxiv.org/abs/2503.15535">Serkan Akkoyun’s schematic representation method</a>. The black and white circles help you make predictions before you tackle the mathematics.</p>
 <p>We simulate one to three ideal qubits. Gates and detectors have no noise or losses. Looking at a diagram leaves the state alone. Choosing a meter records one outcome and changes what can happen next. A real detector cannot display a complete unknown state.</p>
 <h2>Using the lab</h2>
-<p>Choose the Qubit Circles logo to replay the introduction. Start here guides you through six experiments. Explore and the activity tabs let you experiment freely. Keep your own notes. Reloading the page clears your work.</p>
+<p>Choose the Qubit Circles logo to replay the introduction. Start here guides you through six experiments. Each Check comes before an optional Challenge. Explore and the activity tabs let you experiment freely. Keep your own notes. Reloading the page clears your work.</p>
 <h3>Playground</h3>
 <p>Begin with X (bit flip) and H (Hadamard). Then try changing the sign with Z between two H gates. A solid black circle gives 0 and a white one gives 1. A split circle means both are possible. Read the bars for P(0) and P(1), the chances of each result.</p>
 <details><summary>Show the maths · amplitudes and gates</summary>

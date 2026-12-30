@@ -2,15 +2,15 @@ const prompts=[
   ['Why do H–H and H–Z–H on zero have different outcomes even though their bars agree just before the final H?',
     'H–H gives 0 and H–Z–H gives 1. The relative sign changes which contributions cancel at the final H.',2],
   ['A lab partner repeatedly measures one prepared qubit and reports 100 identical readings. What would you change to estimate the original probability?',
-    'Repeat the preparation and gates before each reading. The first measurement left a definite state, so immediate repeats cannot estimate the original probability.',1],
+    'Run fresh trials. Repeat the preparation and gates before every reading, then compare percentages. The first measurement left a definite state, so immediate repeats cannot estimate the original probability.',1],
   ['Two detectors each report zero half the time. What further information would you ask for before describing their relationship?',
-    'Ask for joint counts in a specified basis. The local frequencies alone cannot tell you how often the bits agree.',3]
+    'Ask for paired counts and both detector settings. Add 00 and 11 to count agreements. The local percentages alone cannot tell you how often the bits agree.',3]
 ];
 const notes=prompts.map(()=>({answer:'',score:0}));
 
 export function exitTicket(root){
   root.innerHTML=`<details class="card" id="ticket"><summary>Exit ticket · 6 points</summary>
-    <p>Explain to a partner how identical probabilities can lead to different readings. Give one single-qubit and one pair example. Which operation or detector setting would you use?</p>
+    <p>Explain to a partner how identical probabilities can lead to different readings. Give one single-qubit and one pair example. Which operation or detector setting would you use to tell the preparations apart?</p>
     <p>Write your answers here or on paper. These notes last until you reload the page.</p>
     ${prompts.map(([question,key,lesson],i)=>`<section>
       <label>${i+1}. ${question}<textarea rows="3"></textarea></label>

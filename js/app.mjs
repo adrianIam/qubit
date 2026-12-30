@@ -4,7 +4,7 @@ import {renderBell,renderDense} from './pairs.mjs';
 import {renderTel} from './teleport.mjs';
 import {CHECKPOINTS,QUIZ_BANK,ABOUT_HTML} from './content.mjs';
 import {lessons} from './lessons.mjs';
-import {welcome,guide,newProgress,reference,promptArt} from './guide.mjs';
+import {welcome,guide,newProgress,questionFor,reference,promptArt} from './guide.mjs';
 import {newExperiment,renderPlay} from './play.mjs';
 
 /* ---------- app shell ---------- */
@@ -12,7 +12,9 @@ const modes=[['play','Playground'],['bell','Bell states'],['dense','Superdense c
   ['tel','Teleportation'],['quiz','Quiz'],['about','About']];
 const nav=document.querySelector('#nav'),main=document.querySelector('#main');
 const progress=lessons.map(newProgress);
-const lab=newExperiment();
+const labs=lessons.map(lesson=>lesson.tab==='play'?newExperiment():null);
+const freePlay=newExperiment();
+let lastPlay=0;
 let current='home', lessonIndex=null;
 // Holding Enter on a prediction must not immediately activate Continue.
 document.addEventListener('keydown',event=>{
@@ -35,7 +37,7 @@ for(const [id,label] of modes){
 }
 
 function visit(tab,index=null){
-  if(index!==null && index!==lessonIndex) Object.assign(lab,newExperiment());
+  if(tab==='play' && index!==null) lastPlay=index;
   current=tab;
   lessonIndex=index;
   render();
@@ -70,7 +72,8 @@ function render(){
   } else if(current==='about') renderAbout(main);
   else {
     const guided=lessonIndex!==null;
-    const selected=lessonIndex??lessons.findIndex(l=>l.tab===current);
+    const selected=lessonIndex??(current==='play'?lastPlay:lessons.findIndex(l=>l.tab===current));
+    const stage=guided?progress[selected].stage:null;
     main.innerHTML=`<div class="spread top"><h1>${modes.find(([id])=>id===current)[1]}</h1>
       <div class="row">
         ${guided?`<label>Lesson <select id="lessons">${lessons.map((l,i)=>`<option value="${i}" ${i===selected?'selected':''}>${i+1} · ${l.title}</option>`).join('')}</select></label>
@@ -96,14 +99,14 @@ function render(){
       });
     }
     const experiment=guided?body.querySelector('#experiment'):body;
-    if(guided && [0,4].includes(progress[selected].step)){
+    if(questionFor(lessons[selected],stage)){
       experiment.innerHTML=promptArt(selected);
-    }else if(current==='play') renderPlay(experiment,lab,guided,()=>{progress[selected].missed=true;});
-    else ({bell:renderBell,dense:renderDense,tel:renderTel})[current](experiment,openCheckpoint);
+    }else if(current==='play') renderPlay(experiment,guided?labs[selected]:freePlay,guided,()=>{progress[selected].missed=true;});
+    else ({bell:renderBell,dense:renderDense,tel:renderTel})[current](experiment,openCheckpoint,stage);
   }
   main.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{
     const index=Number(b.dataset.lesson);
-    if(b.closest('#questions,#assessment,.review')) progress[index].step=1;
+    if(b.closest('#questions,#assessment,.review')) progress[index].stage='Try';
     start(index);
   });
 }
