@@ -46,6 +46,8 @@ Visit [localhost:8010](http://localhost:8010/). The site uses relative paths and
 
 ## For contributors
 
+The [next lesson revision](docs/lesson-revision.md) is planned. It includes a review of all six lessons, revised Lesson 2 text and a move to Check before the optional Challenge.
+
 Start with [AGENTS.md](AGENTS.md) and the [implementation plan](docs/implementation.md). M1 (feedback), M2 (shared simulator), M3 (first lab) and M4 (pairs, communication and assessment) are implemented. The outstanding release check is a classroom pilot with a first-time learner.
 
 Run the numerical tests from the repository root with Node 22 or later.

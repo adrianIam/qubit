@@ -6,6 +6,10 @@
 
 The tasks below were open at the planning baseline [d02dc18](https://github.com/adrianIam/qubit/blob/d02dc185c93db0e270857d40ef36d67744bdef3d/index.html). The implementation keeps each milestone in its own commit. See the [README](../README.md#for-contributors) for test commands.
 
+## Next build — guided lesson revision
+
+- [ ] Follow the [six-lesson revision brief](lesson-revision.md). Review each lesson, implement the revised stage order and Lesson 2 copy, improve the remaining lessons where needed, and verify the new flows. Record the results here when implemented.
+
 ## Verification record
 
 | Milestone | Evidence |
