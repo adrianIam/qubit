@@ -255,7 +255,9 @@ Compare two states with the same measurement probabilities.
 
 ### Predict
 
-H on |0⟩ gives plus. Z changes the sign on the white part to make minus, |−⟩. Both still give 50/50 readings. If we apply H once more to each, must the two results be the same?
+H on |0⟩ gives plus, |+⟩. Applying Z to |+⟩ changes the sign on the white part to give minus, |−⟩. Both states give a 50% chance of measuring 0 and a 50% chance of measuring 1.
+
+In Run A, we apply H to the plus state |+⟩. In Run B, we apply H to the minus state |−⟩. If we then measure the qubit in each run, must we get the same result?
 
 - Yes
 - No
@@ -270,7 +272,7 @@ What can you see in the circles that the bars leave out?
 <details>
 <summary>After your attempt</summary>
 
-**No**. The sign can affect the next gate even when the bars agree. Test how H uses the sign.
+**No**. Although both states have identical measurement probabilities, the difference in sign can affect how they respond to the next gate.
 
 </details>
 
