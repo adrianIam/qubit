@@ -17,7 +17,7 @@ Use **Next lesson** or **Finish** to complete the lesson. Challenges are optiona
 | 0–5 | Introduce the two detector outcomes and the legend. Ask what a split circle might mean. | A prediction about a single detector reading |
 | 5–10 | Lesson 1, X and I | P(0) after each step of X, X and X, I, X |
 | 10–20 | Lesson 2, H and measurement | One bit, its repeat and percentages for 10, 100 and 1,000 fresh trials |
-| 20–32 | Lesson 3, interference | H–H and H–Z–H diagrams with intermediate signs |
+| 20–32 | Lesson 3, interference | Compare the saved circles before the last H and the two final readings |
 | 32–45 | Lesson 4, pairs | 00 and 11 counts for each preparation, first in Z and then X |
 | 45–50 | Individual exit ticket | A prediction and an explanation in the student's own words |
 
@@ -58,7 +58,7 @@ Use these as expected results for an ideal simulator. Keep the key hidden during
 
 1. **Reversibility.** Two X gates on black give white and then black. P(0) follows 100%, 0%, 100%. I preserves the intermediate state. For **Find every route**, credit the completeness argument. One X among three positions gives XII, IXI or IIX. Three flips give XXX. These four exhaust the odd counts. Zero and two flips leave white.
 2. **Sampling.** Ten fresh trials can produce any count from zero to ten. Six zeros give 60% observed versus 50% predicted for plus. Keep one recorded bit for an immediate repeat. The seven-heads analogy applies only to independent trials here. For **The mystery qubit**, compare X and H on zero with 1, 10 and 100 fresh trials. Both can give 1. Any zero rules out X. A hundred ones favour X, but their probability under H is (½)¹⁰⁰. This likelihood is for the data given H. A probability for H given the data would also require prior information. Measuring one already measured qubit repeatedly adds no evidence.
-3. **Interference.** Both pauses show 50/50. H, H gives 0 and H, Z, H gives 1. The relative sign changes which contributions cancel. For **Does a pause count as a measurement?**, pausing preserves plus so H returns 0. Inserting a meter leaves 0 or 1. H on either gives 50/50. Each of the 100 fresh trials takes its own intermediate reading. Do not require exactly 50 of each outcome.
+3. **Interference.** The comparison saves each completed run across Reset. Before the final H, both states give 50/50 probabilities. H, H gives 0 and H, Z, H gives 1. The relative sign changes which contributions cancel. For **Does a pause count as a measurement?**, pausing preserves plus so H returns 0. Measuring between the gates leaves |0⟩ or |1⟩. H on either gives 50/50. Each of the 100 fresh trials takes its own intermediate reading. Do not require exactly 50 of each outcome.
 
 ### Lesson 4
 

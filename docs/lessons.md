@@ -278,30 +278,30 @@ What can you see in the circles that the bars leave out?
 
 ### Try
 
-We call the signed contributions amplitudes. Z here is a gate. A meter records an outcome. Leave the meter alone at both pauses.
+Both states give 50/50 readings before the final H. Try each sequence to see what happens next. The table saves each result when you measure.
 
-**Run A**
+**Run A — The plus state |+⟩**
 
-1. Reset to |0⟩. Apply H and pause.
-2. Sketch the sign and both percentages.
-3. Apply H again, then measure.
+1. Reset to |0⟩ and apply H.
+2. Look at the circle and the probabilities of 0 and 1.
+3. Apply H again, then choose **Measure this qubit**. What result did you get?
 
-**Run B**
+**Run B — The minus state |−⟩**
 
-1. Reset to |0⟩. Apply H then Z.
-2. Pause and record the same details.
-3. Apply H and measure.
+1. Reset to |0⟩. Apply H, then Z.
+2. Notice the minus sign on the white half. Have the probabilities changed?
+3. Apply H, then choose **Measure this qubit**. How does the result compare with Run A?
 
 <details>
 <summary>Show hint</summary>
 
-Compare the step immediately before the last H.
+Choose **Measure this qubit** only after the final H. Measuring earlier would cause wavefunction collapse and change the experiment.
 
 </details>
 
 ### Explain
 
-The final H combines two contributions, like adding waves. With plus they cancel for 1, so we get 0. With minus they cancel for 0, so we get 1.
+The final H combines two contributions called amplitudes, like adding waves. With plus they cancel for 1, so we get 0. With minus they cancel for 0, so we get 1.
 
 This is **interference**. The sign difference between the two parts is a **relative phase**. A sign on the whole state leaves all predictions unchanged.
 
@@ -352,7 +352,7 @@ What state reaches the last H in each case?
 
 Viewing the diagram leaves plus intact. The final H returns 0 with certainty.
 
-The meter leaves 0 or 1. H on either gives 50/50 final probabilities. Each trial in the second batch takes the intermediate measurement afresh.
+Measuring between the H gates leaves the qubit in |0⟩ or |1⟩. H on either gives 50/50 final probabilities. Each trial in the second batch takes the intermediate measurement afresh.
 
 </details>
 

@@ -119,6 +119,12 @@ module.exports = async function guided({page,keyboard,act,gate,find,narrow,snaps
       assert.ok(await visible('.chart'));
     },
     async ()=>{
+      assert.ok(!await visible('#run'));
+      const readings=()=>page.locator('.comparison tbody tr:last-child td').allInnerTexts();
+      await act('#toZero');
+      await gate('H');
+      await act('#measure');
+      assert.deepEqual(await readings(),['—','—']);
       for(const sign of [false,true]){
         await act('#toZero');
         await gate('H');
@@ -126,8 +132,11 @@ module.exports = async function guided({page,keyboard,act,gate,find,narrow,snaps
         assert.equal((await read('.ket')).includes('−'),sign);
         assert.deepEqual(await page.locator('.readout .bars b').allInnerTexts(),['50%','50%']);
         await gate('H');
+        assert.deepEqual(await readings(),[sign?'0':'—','—']);
         await act('#measure');
         assert.equal(await read('.ket'),sign?'|1⟩':'|0⟩');
+        assert.deepEqual(await readings(),['0',sign?'1':'—']);
+        assert.equal(await page.locator('.comparison svg').count(),sign?2:1);
       }
     },
     async ()=>{
@@ -181,6 +190,8 @@ module.exports = async function guided({page,keyboard,act,gate,find,narrow,snaps
       }
     },
     async ()=>{
+      assert.ok(await visible('#run'));
+      assert.ok(!await visible('.comparison'));
       for(const meter of [false,true]){
         await act('#toZero');
         await gate('H');

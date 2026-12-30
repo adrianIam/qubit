@@ -99,6 +99,11 @@ li{margin:.55rem 0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 caption{margin:1rem 0}
 th,td{border-bottom:1px solid var(--line);padding:.6rem .4rem}
+.runNote:empty{display:none}
+.comparison{table-layout:fixed;text-align:center;font-size:.94rem}
+.comparison caption,.comparison strong{font-weight:700}
+.comparison th[scope=row]{text-align:left;font-weight:500}
+.comparison .circle{display:block;margin:0 auto .25rem}
 .chart{text-align:center;font-size:.94rem}
 .chart .track{margin:.4rem auto 0;max-width:160px}
 .opts,.center>.row,.pred .row{justify-content:center}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {basis,prepare,gate,measure,probabilities,equivalent,tolerance} from '../js/physics.mjs';
 import {sequence,pairSteps,pairDistribution,pairTrial,denseSteps,teleportSteps,aliceResult,readout} from '../js/protocols.mjs';
 import {lessons} from '../js/lessons.mjs';
-import {gateReason,trialCaption} from '../js/play.mjs';
+import {gateReason,trialCaption,saveRun} from '../js/play.mjs';
 import {distribution,singleBatch,runBatch} from '../js/trials.mjs';
 
 const zero=basis(), one=basis(1,1);
@@ -134,4 +134,27 @@ test('student scripts keep questions, hints and worked solutions in lesson order
     }
     assert.equal(script.match(/<details>/g).length,script.match(/<\/details>/g).length);
   }
+});
+
+test('3 · save only completed comparisons from zero and preserve the other run on reset',()=>{
+  const runs={};
+  function record(ops,start=zero){
+    const past=[{state:start}];
+    let state=start;
+    for(const op of ops){
+      state=op==='M'?measure(state,[0],()=>0).state:gate(state,op);
+      past.push({op,state});
+    }
+    return saveRun(runs,past,measure(state,[0],()=>0));
+  }
+  for(const ops of ['H','HMH','HHM','HZ','HXH']) assert.equal(record(ops),null);
+  assert.equal(record('HH',one),null);
+  assert.deepEqual(runs,{});
+  assert.equal(record('HZH'),'B');
+  assert.equal(runs.A,undefined);
+  assert.equal(record('HH'),'A');
+  assert.deepEqual([runs.A.bit,runs.B.bit],[0,1]);
+  assert.ok(equivalent(runs.A.before,sequence(zero,'H')));
+  assert.ok(equivalent(runs.B.before,sequence(zero,'HZ')));
+  for(const run of Object.values(runs)) same(probabilities(run.before),[.5,.5]);
 });

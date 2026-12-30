@@ -116,22 +116,23 @@ export const lessons=[
       hint:'What can you see in the circles that the bars leave out?',
       reason:'Although both states have identical measurement probabilities, the difference in sign can affect how they respond to the next gate.'
     },
-    tryIntro:'We call the signed contributions amplitudes. Z here is a gate. A meter records an outcome. Leave the meter alone at both pauses.',
+    compareInterference:true,
+    tryIntro:'Both states give 50/50 readings before the final H. Try each sequence to see what happens next. The table saves each result when you measure.',
     rounds:[
-      {title:'Run A',steps:[
-        'Reset to |0⟩. Apply H and pause.',
-        'Sketch the sign and both percentages.',
-        'Apply H again, then measure.'
+      {title:'Run A — The plus state |+⟩',steps:[
+        'Reset to |0⟩ and apply H.',
+        'Look at the circle and the probabilities of 0 and 1.',
+        'Apply H again, then choose <b>Measure this qubit</b>. What result did you get?'
       ]},
-      {title:'Run B',steps:[
-        'Reset to |0⟩. Apply H then Z.',
-        'Pause and record the same details.',
-        'Apply H and measure.'
+      {title:'Run B — The minus state |−⟩',steps:[
+        'Reset to |0⟩. Apply H, then Z.',
+        'Notice the minus sign on the white half. Have the probabilities changed?',
+        'Apply H, then choose <b>Measure this qubit</b>. How does the result compare with Run A?'
       ]}
     ],
-    tryHint:'Compare the step immediately before the last H.',
+    tryHint:'Choose <b>Measure this qubit</b> only after the final H. Measuring earlier would cause wavefunction collapse and change the experiment.',
     explain:[
-      'The final H combines two contributions, like adding waves. With plus they cancel for 1, so we get 0. With minus they cancel for 0, so we get 1.',
+      'The final H combines two contributions called amplitudes, like adding waves. With plus they cancel for 1, so we get 0. With minus they cancel for 0, so we get 1.',
       'This is <b>interference</b>. The sign difference between the two parts is a <b>relative phase</b>. A sign on the whole state leaves all predictions unchanged.'
     ],
     maths:[
@@ -156,7 +157,7 @@ export const lessons=[
       hint:'What state reaches the last H in each case?',
       solution:[
         'Viewing the diagram leaves plus intact. The final H returns 0 with certainty.',
-        'The meter leaves 0 or 1. H on either gives 50/50 final probabilities. Each trial in the second batch takes the intermediate measurement afresh.'
+        'Measuring between the H gates leaves the qubit in |0⟩ or |1⟩. H on either gives 50/50 final probabilities. Each trial in the second batch takes the intermediate measurement afresh.'
       ]
     }
   },

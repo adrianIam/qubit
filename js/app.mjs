@@ -14,6 +14,7 @@ const nav=document.querySelector('#nav'),main=document.querySelector('#main');
 const progress=lessons.map(newProgress);
 const labs=lessons.map(lesson=>lesson.tab==='play'?newExperiment():null);
 const freePlay=newExperiment();
+const interferenceRuns={}; // Completed observations survive resetting the circuit.
 let lastPlay=0;
 let current='home', lessonIndex=null;
 // Holding Enter on a prediction must not immediately activate Continue.
@@ -101,7 +102,11 @@ function render(){
     const experiment=guided?body.querySelector('#experiment'):body;
     if(questionFor(lessons[selected],stage)){
       experiment.innerHTML=promptArt(selected);
-    }else if(current==='play') renderPlay(experiment,guided?labs[selected]:freePlay,guided,()=>{progress[selected].missed=true;});
+    }else if(current==='play'){
+      const compare=lessons[selected].compareInterference && (stage==='Try'||stage==='Explain');
+      renderPlay(experiment,guided?labs[selected]:freePlay,guided,()=>{progress[selected].missed=true;},
+        compare?interferenceRuns:null);
+    }
     else ({bell:renderBell,dense:renderDense,tel:renderTel})[current](experiment,openCheckpoint,stage);
   }
   main.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{

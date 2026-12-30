@@ -1,4 +1,4 @@
-import {basis,gate,equivalent,measure,tolerance} from './physics.mjs';
+import {basis,gate,equivalent,measure,probabilities,tolerance} from './physics.mjs';
 import {glyph,ket,single,percent,predictionOptions,histogram,trialControls} from './views.mjs';
 import {singleBatch,distribution} from './trials.mjs';
 
@@ -60,7 +60,36 @@ function circuit(history){
     </div>`;
 }
 
-export function renderPlay(root,lab,guided,missed){
+const sequences={A:'HH',B:'HZH'};
+
+// Only the first measurement of an uninterrupted run from zero qualifies.
+export function saveRun(runs,past,reading){
+  const gates=past.slice(1).map(s=>s.op).join('');
+  const run=Object.keys(sequences).find(key=>sequences[key]===gates);
+  if(!run || !equivalent(past[0].state,basis())) return null;
+  runs[run]={before:past.at(-2).state,bit:reading.outcome};
+  return run;
+}
+
+function comparison(runs){
+  const keys=Object.keys(sequences);
+  const row=(label,cell)=>`<tr><th scope="row">${label}</th>${keys.map(key=>
+    `<td>${runs[key]?cell(runs[key]):'—'}</td>`).join('')}</tr>`;
+  return `<table class="comparison">
+    <caption>Compare your runs</caption>
+    <thead><tr><th scope="col">Gates</th>${keys.map(key=>
+      `<th scope="col">Run ${key}<br>${[...sequences[key]].join(' → ')}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${row('Before final H',r=>glyph(r.before,48)+shortKet(r.before))}
+      ${[0,1].map(bit=>row('P('+bit+') before final H',r=>percent(probabilities(r.before)[bit]))).join('')}
+      ${row('Final reading',r=>`<strong>${r.bit}</strong>`)}
+    </tbody>
+  </table>
+  <p class="small runNote"></p>
+  <p class="small">${runs.A&&runs.B?'What changed before the final H, and what stayed the same?':'Reset keeps saved results. A dash means the run has not been measured yet.'}</p>`;
+}
+
+export function renderPlay(root,lab,guided,missed,runs=null){
   const {index,history,batch,n}=lab;
   const {state,op,outcome}=history[index];
   const past=history.slice(0,index+1);
@@ -68,7 +97,7 @@ export function renderPlay(root,lab,guided,missed){
   const ops=past.slice(1).map(s=>s.op);
   while(ops.at(-1)==='M') ops.pop();
   const repaint=(focus,announcement)=>{
-    renderPlay(root,lab,guided,missed);
+    renderPlay(root,lab,guided,missed,runs);
     const target=root.querySelector(focus);
     (target?.disabled?root.querySelector('.readout'):target)?.focus();
     document.querySelector('#announce').textContent=announcement||'Current state '+root.querySelector('.ket').textContent;
@@ -77,7 +106,16 @@ export function renderPlay(root,lab,guided,missed){
     history.splice(index+1,Infinity,snapshot);
     lab.index++;
     lab.batch=null;
-    repaint(focus,snapshot.op==='M'?'Recorded '+snapshot.outcome:undefined);
+    let message;
+    if(snapshot.op==='M'){
+      message='Recorded '+snapshot.outcome;
+      if(runs){
+        const key=saveRun(runs,past,snapshot);
+        message+=key?'. Run '+key+' saved.':'. Table unchanged. Reset to |0⟩ and complete Run A or B before measuring.';
+      }
+    }
+    repaint(focus,message);
+    if(runs && message) root.querySelector('.runNote').textContent=message;
   }
   root.innerHTML=`<section class="bench">
     <div class="spread"><strong>Single run · one qubit</strong><div class="row">
@@ -95,9 +133,10 @@ export function renderPlay(root,lab,guided,missed){
     ${circuit(past)}
     <p class="small">${past.some(s=>s.op==='M')?'M marks a measurement. Undo revisits the saved state in this simulation.':'Read left to right. Each circle shows the state at that step.'}</p>
     <button id="measure" class="gate">Measure this qubit</button>
-    <details><summary>Gate guide</summary>${Object.values(reasons).map(r=>`<p>${r}</p>`).join('')}</details><hr><div class="spread"><strong>Fresh trials</strong>${trialControls(n)}</div>
+    <details><summary>Gate guide</summary>${Object.values(reasons).map(r=>`<p>${r}</p>`).join('')}</details>
+    ${runs?comparison(runs):`<hr><div class="spread"><strong>Fresh trials</strong>${trialControls(n)}</div>
     <p class="small" id="trialCaption">${trialCaption(history[0].state,ops)}</p>
-    <div role="status" id="results">${batch?histogram(batch):''}</div>
+    <div role="status" id="results">${batch?histogram(batch):''}</div>`}
   </section>`;
   const find=selector=>root.querySelector(selector);
   find('.circuit').scrollLeft=find('.circuit').scrollWidth;
@@ -111,11 +150,13 @@ export function renderPlay(root,lab,guided,missed){
     repaint(id);
   };
   find('#measure').onclick=()=>append({...measure(state,[0]),op:'M'},'#measure');
-  find('#size').onchange=e=>{lab.n=Number(e.target.value);};
-  find('#run').onclick=()=>{
-    lab.batch=singleBatch(history[0].state,ops,lab.n);
-    find('#results').innerHTML=histogram(lab.batch);
-  };
+  if(!runs){
+    find('#size').onchange=e=>{lab.n=Number(e.target.value);};
+    find('#run').onclick=()=>{
+      lab.batch=singleBatch(history[0].state,ops,lab.n);
+      find('#results').innerHTML=histogram(lab.batch);
+    };
+  }
   root.querySelectorAll('[data-g]').forEach(button=>button.onclick=()=>{
     const g=button.dataset.g;
     const correct=gate(state,g);
