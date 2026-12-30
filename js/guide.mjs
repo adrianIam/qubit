@@ -64,7 +64,7 @@ export const newProgress=()=>({stage:'Predict',answers:{},missed:false,complete:
 export const questionFor=(lesson,stage)=>stage==='Predict'?lesson.predict:stage==='Check'?lesson.check:null;
 
 function hint(text){
-  return `<details class="hint"><summary>Show hint</summary><p>${text}</p></details>`;
+  return `<details class="hint"><summary>Show hint</summary>${paragraphs(text.split('\n\n'))}</details>`;
 }
 
 function maths(parts){

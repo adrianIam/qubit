@@ -150,7 +150,7 @@ If a coin is fair, does every group of ten tosses have to contain exactly five h
 
 1. Reset to |0⟩ and apply H.
 2. Choose **Measure this qubit**. Record the bit.
-3. Measure again without resetting or applying a gate. Compare the two readings.
+3. Choose **Measure this qubit** again without using Undo, resetting or applying another gate. Does the reading change?
 
 **Fresh qubits**
 
@@ -160,15 +160,27 @@ If a coin is fair, does every group of ten tosses have to contain exactly five h
 <details>
 <summary>Show hint</summary>
 
+**Simulator tip.** Undo takes you back to an earlier simulated state. In a real experiment, you cannot simply undo a measurement to recover an unknown superposition.
+
 Ten tosses of a fair coin might give seven heads and three tails. With more tosses, the percentage of heads usually gets closer to 50%, although it can move further away in any one batch. Do you see a similar pattern in your fresh trials? The coin models only independent trials in this setting.
 
 </details>
 
 ### Explain
 
-The first measurement leaves the qubit in the state you just recorded. Measuring it again straight away with the same detector setting gives the same result.
+**One qubit — Why did the reading stay the same?**
 
-Each fresh trial starts over. After H on |0⟩, either result has a 50% chance. Six zeros in ten trials is an observed frequency of 60%. The predicted probability is still 50%.
+Before the first measurement, the qubit was in a superposition with a 50% chance of each outcome. Measuring it leaves it in the state corresponding to the result. This is called **wavefunction collapse**.
+
+For example, if you read 0, the qubit is now in |0⟩ (black). As long as the state and detector setting stay the same, every further measurement gives 0.
+
+**Fresh qubits — Why did the results vary?**
+
+Each fresh trial starts at |0⟩ and applies H again. That restores the 50% chance of each outcome. Six zeros in ten trials give an observed frequency of 60%, even though the probability of 0 is still 50%.
+
+Over many independent trials, the percentage of zeros tends towards 50%. This is the **law of large numbers**. An individual batch can still be further from 50% than the previous one.
+
+**Key takeaway.** Measuring one qubit 100 times and measuring 100 identically prepared qubits once each are different experiments.
 
 <details>
 <summary>Show the maths</summary>
